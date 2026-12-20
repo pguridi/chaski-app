@@ -5,6 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+  --font-system: system-ui, -apple-system, sans-serif;
   --font-opensans: "OpenSans", ui-sans-serif, system-ui, sans-serif;
   --font-arial: "Arial", ui-sans-serif, system-ui, sans-serif;
   --font-roboto: "Roboto", ui-sans-serif, system-ui, sans-serif;

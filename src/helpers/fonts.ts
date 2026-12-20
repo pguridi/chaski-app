@@ -1,4 +1,5 @@
 export const fonts = [
+  { key: "font-system", label: "System" },
   { key: "font-garamond", label: "Garamond" },
   { key: "font-arial", label: "Arial" },
   { key: "font-tisa", label: "Tisa" },
