@@ -1,0 +1,21 @@
+{
+  "identifier": "settings-capability",
+  "description": "The Settings window of macOS (src-tauri/src/settings_window.rs)",
+  "platforms": [
+    "macOS"
+  ],
+  "windows": [
+    "settings"
+  ],
+  "permissions": [
+    "core:event:allow-emit",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-close",
+    "core:window:allow-set-theme",
+    "store:allow-load",
+    "store:allow-get",
+    "store:allow-set",
+    "autostart:default"
+  ]
+}

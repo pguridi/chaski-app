@@ -4,6 +4,8 @@
 mod commands;
 mod core;
 mod db;
+#[cfg(target_os = "macos")]
+mod settings_window;
 mod entities {
     pub(crate) mod accounts;
     pub(crate) mod configurations;
@@ -191,6 +193,18 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            // The Settings window of macOS closes like any other window.
+            #[cfg(desktop)]
+            if window.label() != "main" {
+                return;
+            }
+            // The app quits with its last window, so an open Settings window has to go too.
+            #[cfg(target_os = "macos")]
+            if let tauri::WindowEvent::Destroyed = event {
+                if let Some(settings) = window.get_webview_window("settings") {
+                    let _ = settings.destroy();
+                }
+            }
             #[cfg(desktop)]
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
@@ -254,7 +268,11 @@ pub fn run() {
             commands::accounts::show_account,
             commands::accounts::destroy_account,
             commands::accounts::update_account,
-            commands::logs::get_log_content
+            commands::logs::get_log_content,
+            #[cfg(target_os = "macos")]
+            settings_window::open_settings_window,
+            #[cfg(target_os = "macos")]
+            settings_window::show_settings_pane
         ])
         .build(ctx)
         .expect("error while building tauri application")
@@ -262,13 +280,18 @@ pub fn run() {
             // Clicking the Dock icon has to bring back a window that was closed to the tray.
             #[cfg(target_os = "macos")]
             if let tauri::RunEvent::Reopen {
-                has_visible_windows: false,
+                has_visible_windows,
                 ..
             } = _event
             {
                 if let Some(window) = _app.get_webview_window("main") {
-                    let _ = window.show();
-                    let _ = window.set_focus();
+                    // The Settings window may be the visible one.
+                    let is_closed = !window.is_visible().unwrap_or(true)
+                        && !window.is_minimized().unwrap_or(false);
+                    if is_closed || !has_visible_windows {
+                        let _ = window.show();
+                        let _ = window.set_focus();
+                    }
                 }
             }
         });

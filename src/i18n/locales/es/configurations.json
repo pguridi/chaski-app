@@ -1,4 +1,10 @@
 {
+  "panes": {
+    "general": "General",
+    "appearance": "Apariencia",
+    "reading": "Lectura",
+    "keyboard": "Teclado"
+  },
   "tabs": {
     "lookAndFeel": "Apariencia",
     "behavior": "Comportamiento",

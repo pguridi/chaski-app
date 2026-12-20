@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useDisclosure } from "@heroui/react";
 import { useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
+import { invoke } from "@tauri-apps/api/core";
 import { Menu, Submenu } from "@tauri-apps/api/menu";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
@@ -45,10 +46,10 @@ function installAppMenu({ menus, window, help }: AppMenus) {
   });
 }
 
-/** The window may be closed to the tray or minimized while the menu bar is still there. */
+/** The window may be closed to the tray, minimized or behind the Settings window. */
 async function showWindow() {
   const win = getCurrentWindow();
-  if (await win.isVisible() && !(await win.isMinimized())) return;
+  if (await win.isFocused()) return;
   await win.unminimize();
   await win.show();
   await win.setFocus();
@@ -130,7 +131,12 @@ export default function NativeMenus() {
         items: [
           { text: t("about"), item: { About: { credits: t("aboutCredits") } } },
           separator,
-          item(t("settings"), () => navigate({ to: "/configurations" }), "Cmd+,"),
+          {
+            text: t("settings"),
+            accelerator: "Cmd+,",
+            enabled: !onboarding,
+            action: () => void invoke("open_settings_window").catch(console.error),
+          },
           separator,
           { text: t("services"), item: "Services" },
           separator,
