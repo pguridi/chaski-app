@@ -60,8 +60,6 @@ const STORE_KEYS: Partial<Record<keyof Settings, string>> = {
   currentLanguage: "app-language",
 };
 
-const isTauriApp = "__TAURI_INTERNALS__" in window;
-
 let configurations: ConfigurationInterface[] = [];
 
 async function save(settings: Partial<Settings>) {
@@ -183,7 +181,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   // Native dialogs use the window appearance, not the CSS theme.
   useEffect(() => {
-    if (!isTauriApp || isMobilePlatform || !settingsLoaded) return;
+    if (isMobilePlatform || !settingsLoaded) return;
     // null follows the system; a fixed value would also change prefers-color-scheme.
     getCurrentWindow()
       .setTheme(themeMode === "system" ? null : themeMode)

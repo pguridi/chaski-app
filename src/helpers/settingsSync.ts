@@ -24,8 +24,7 @@ interface Change {
 
 /** Call this after a change by the user. The window that made it still has to store it. */
 export function announceSettings(settings: Partial<SharedSettings>) {
-  const change = async () => emit(EVENT, { from: getCurrentWindow().label, settings } satisfies Change);
-  change().catch(console.error);
+  emit(EVENT, { from: getCurrentWindow().label, settings } satisfies Change).catch(console.error);
 }
 
 /** Runs the handler for changes made in another window. */
@@ -33,6 +32,5 @@ export function onSettingsChanged(handler: (settings: Partial<SharedSettings>) =
   const unlisten = listen<Change>(EVENT, ({ payload }) => {
     if (payload.from !== getCurrentWindow().label) handler(payload.settings);
   });
-  unlisten.catch(() => {});
-  return () => void unlisten.then((f) => f()).catch(() => {});
+  return () => void unlisten.then((f) => f());
 }
