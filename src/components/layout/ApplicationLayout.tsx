@@ -16,11 +16,12 @@ import {
   indexConfigurations,
   updateConfiguration,
 } from "../../helpers/configurationsData";
-import { NotificationProvider, useNotification } from "../../NotificationContext";
+import { NotificationProvider } from "../../NotificationContext";
 import { Alert, Button } from "@heroui/react";
-import updater from "../../helpers/updater";
+import checkForUpdates from "../../helpers/updater";
 import { KeyboardProvider } from "../../keyboard/KeyboardProvider";
 import { type as osType } from "@tauri-apps/plugin-os";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useSwipeNavigation } from "../../hooks/useSwipeNavigation";
 import { fonts } from "../../helpers/fonts";
 import { isMacOS } from "../../helpers/platform";
@@ -46,12 +47,18 @@ interface OpmlImportProgressPayload {
 }
 
 const UpdaterBootstrap: React.FC<{ isMobilePlatform: boolean }> = ({ isMobilePlatform }) => {
-  const { addNotification } = useNotification();
-
   useEffect(() => {
     if (isMobilePlatform) return;
-    updater(addNotification);
-  }, [addNotification, isMobilePlatform]);
+    checkForUpdates();
+
+    // The app can stay open in the tray for days: check again when the user comes back to it.
+    const unlisten = getCurrentWindow().onFocusChanged(({ payload: focused }) => {
+      if (focused) checkForUpdates();
+    });
+    return () => {
+      unlisten.then((f) => f());
+    };
+  }, [isMobilePlatform]);
 
   return null;
 };
