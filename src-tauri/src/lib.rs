@@ -111,6 +111,12 @@ pub fn run() {
                 let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
                 let open_i = MenuItem::with_id(app, "open", "Open", true, None::<&str>)?;
                 let menu = Menu::with_items(app, &[&quit_i, &open_i])?;
+                // macOS tints template icons to match the menu bar; they must be monochrome.
+                #[cfg(target_os = "macos")]
+                let tray_icon = tauri::include_image!("icons/tray-macos.png");
+                #[cfg(not(target_os = "macos"))]
+                let tray_icon = app.default_window_icon().unwrap().clone();
+
                 #[cfg_attr(not(target_os = "linux"), allow(unused_mut))]
                 let mut tray_builder = TrayIconBuilder::new()
                     .menu(&menu)
@@ -129,7 +135,8 @@ pub fn run() {
                             println!("menu item {:?} not handled", event.id);
                         }
                     })
-                    .icon(app.default_window_icon().unwrap().clone());
+                    .icon(tray_icon)
+                    .icon_as_template(cfg!(target_os = "macos"));
 
                 #[cfg(target_os = "linux")]
                 {
