@@ -134,6 +134,8 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
     const body = document.body;
     body.classList.remove(...fonts.map((f) => f.key));
     body.classList.add(font);
+    // Each font class has a theme variable of the same name (main.css).
+    document.documentElement.style.setProperty('--article-font', `var(--${font})`);
   };
 
   const handleSetMarkAsReadOnHover = (mark_as_read_on_hover: boolean) => {
@@ -475,7 +477,11 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
 
   const getCurrentConfigFont = () => {
     let result = configurations.find((x) => x.name === "APP_FONT");
-    if (result) {
+    // Arial comes from the database. Its dates differ once someone has picked a font.
+    const isUntouched = result?.value === "font-arial" && result.updated_at === result.created_at;
+    if (isMacOS && isUntouched) {
+      handleSetCurrentFont("font-system");
+    } else if (result) {
       handleSetCurrentFont(result.value);
     } else {
       handleSetCurrentFont("font-arial");

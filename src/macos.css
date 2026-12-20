@@ -1,0 +1,141 @@
+/*
+ * macOS look. Sizes and colors were measured on AppKit controls and follow the
+ * Human Interface Guidelines. One point is one CSS pixel.
+ *
+ * These rules are outside any cascade layer, so they win over the Tailwind and
+ * HeroUI classes. HeroUI has no class names of its own for buttons: they are
+ * matched by the minimum width of each button size (.min-w-16, 20 and 24).
+ */
+
+html[data-platform="macos"] {
+  /* The interface keeps its size; the text size setting is for the articles. */
+  font-size: 16px;
+
+  /* Text styles: subheadline, body, title 3, title 2 and title 1. */
+  --text-xs: 11px;
+  --text-xs--line-height: 14px;
+  --text-sm: 13px;
+  --text-sm--line-height: 16px;
+  --text-base: 13px;
+  --text-base--line-height: 16px;
+  --text-lg: 15px;
+  --text-lg--line-height: 20px;
+  --text-xl: 17px;
+  --text-xl--line-height: 22px;
+  --text-2xl: 17px;
+  --text-2xl--line-height: 22px;
+  --text-3xl: 22px;
+  --text-3xl--line-height: 26px;
+
+  body {
+    --heroui-font-size-tiny: 11px;
+    --heroui-line-height-tiny: 14px;
+    --heroui-font-size-small: 13px;
+    --heroui-line-height-small: 16px;
+    --heroui-font-size-medium: 13px;
+    --heroui-line-height-medium: 16px;
+    --heroui-font-size-large: 15px;
+    --heroui-line-height-large: 20px;
+    --heroui-radius-small: 6px;
+    --heroui-radius-medium: 6px;
+    --heroui-radius-large: 10px;
+    --heroui-hover-opacity: 1;
+
+    --mac-fill: rgb(0 0 0 / 0.08);
+    --mac-fill-pressed: rgb(0 0 0 / 0.16);
+    --mac-group: rgb(0 0 0 / 0.03);
+    --mac-separator: rgb(0 0 0 / 0.1);
+    --mac-secondary-label: rgb(0 0 0 / 0.55);
+    --mac-field: #fff;
+    --mac-panel: #fff;
+    --mac-knob: #fff;
+
+    font-family: var(--font-system);
+    font-size: 13px;
+    line-height: 16px;
+    letter-spacing: 0;
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  body[class*="-dark"] {
+    --mac-fill: rgb(255 255 255 / 0.1);
+    --mac-fill-pressed: rgb(255 255 255 / 0.18);
+    --mac-group: rgb(255 255 255 / 0.05);
+    --mac-separator: rgb(255 255 255 / 0.12);
+    --mac-secondary-label: rgb(255 255 255 / 0.6);
+    --mac-field: rgb(255 255 255 / 0.06);
+    --mac-panel: #28282a;
+    --mac-knob: #e1e1e1;
+  }
+
+  @media (prefers-contrast: more) {
+    body {
+      --mac-separator: rgb(0 0 0 / 0.6);
+      --mac-secondary-label: rgb(0 0 0 / 0.85);
+    }
+
+    body[class*="-dark"] {
+      --mac-separator: rgb(255 255 255 / 0.6);
+      --mac-secondary-label: rgb(255 255 255 / 0.9);
+    }
+  }
+
+  /* White text on the accent color, except on yellow. */
+  [class*="-light"],
+  [class*="-dark"] {
+    --heroui-primary-foreground: 0 0% 100%;
+  }
+
+  .yellow-light,
+  .yellow-dark {
+    --heroui-primary-foreground: 0 0% 0%;
+  }
+
+  /* ── Article text ── */
+
+  .article-text {
+    font-family: var(--article-font);
+    font-size: calc(var(--font-size-base) * 1.125);
+    line-height: 1.6;
+    letter-spacing: var(--letter-spacing);
+    cursor: auto;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  h1.article-text {
+    font-size: calc(var(--font-size-base) * 1.75);
+    line-height: 1.2;
+  }
+
+  /* Section titles are in sentence case. */
+  .uppercase {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* ── Pointer ── */
+
+  a,
+  button,
+  label,
+  summary,
+  input,
+  [role],
+  [class*="cursor-"] {
+    cursor: default;
+  }
+
+  input:not([type="checkbox"], [type="range"]),
+  textarea {
+    cursor: text;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  .article-text a[href] {
+    cursor: pointer;
+  }
+}

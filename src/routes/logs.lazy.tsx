@@ -186,7 +186,7 @@ function LogsPage() {
         </div>
 
         {/* Log output */}
-        <div className="flex-1 overflow-auto rounded-xl bg-content1 border border-default-200 font-mono text-xs">
+        <div className="flex-1 overflow-auto rounded-xl bg-content1 border border-default-200 font-mono text-xs select-text">
           {error ? (
             <p className="p-4 text-red-500">{error}</p>
           ) : filteredLines.length === 0 && !loading ? (

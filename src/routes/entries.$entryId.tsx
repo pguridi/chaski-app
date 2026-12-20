@@ -225,7 +225,7 @@ function Entry() {
                   </span>
                 </Link>
                 <div className="flex flex-col py-6">
-                  <h1 className="text-xl md:text-3xl font-semibold">
+                  <h1 className="article-text text-xl md:text-3xl font-semibold">
                     {entry.title}
                   </h1>
                 </div>
@@ -237,7 +237,7 @@ function Entry() {
               </div>
 
 
-              <div className={`prose md:prose-lg max-w-none text-foreground prose-a:text-foreground mx-auto w-full min-w-0 overflow-hidden [&_pre]:overflow-x-auto [&_table]:block [&_table]:overflow-x-auto [&_img]:max-w-full [&_iframe]:max-w-full ${isDarkTheme(currentTheme) ? 'prose-invert' : ''}`}>
+              <div className={`article-text prose md:prose-lg max-w-none text-foreground prose-a:text-foreground mx-auto w-full min-w-0 overflow-hidden [&_pre]:overflow-x-auto [&_table]:block [&_table]:overflow-x-auto [&_img]:max-w-full [&_iframe]:max-w-full ${isDarkTheme(currentTheme) ? 'prose-invert' : ''}`}>
                 <ErrorBoundary resetKey={`${entry.id}-${entry.content}`} title={t('common:errorContentTitle')}>
                   <p className="py-6 line-clamp-3">
                     {parse(entry.description || "", parseOptions)}

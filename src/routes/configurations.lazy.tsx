@@ -200,7 +200,7 @@ export default function Configurations() {
               <p className="text-xs font-semibold uppercase tracking-wide text-foreground-400 pb-2">
                 {t("look.example")}
               </p>
-              <p className="text-sm leading-relaxed">{t("look.exampleText")}</p>
+              <p className="article-text text-sm leading-relaxed">{t("look.exampleText")}</p>
             </div>
           </div>
         </section>

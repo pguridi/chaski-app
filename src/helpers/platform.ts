@@ -8,3 +8,6 @@ export const isMacOS: boolean = (() => {
     return false;
   }
 })();
+
+// The macOS look in macos.css hangs from this attribute.
+if (isMacOS) document.documentElement.dataset.platform = "macos";
