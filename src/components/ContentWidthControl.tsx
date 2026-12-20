@@ -29,6 +29,7 @@ const ContentWidthControl: React.FC<ContentWidthControlProps> = ({ className }) 
           <Button
             key={w.key}
             color={contentWidth === w.key ? "primary" : "default"}
+            aria-pressed={contentWidth === w.key}
             onPress={() => handleSetContentWidth(w.key)}
           >
             {w.label}

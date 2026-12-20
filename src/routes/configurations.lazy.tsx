@@ -1,6 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import MainSectionLayout from "../components/layout/MainSectionLayout";
-import { Button, Select, SelectItem, Slider, Switch } from "@heroui/react";
+import { Button, Select, SelectItem, Slider } from "@heroui/react";
 import { useAppContext } from "../AppContext";
 import {
   RiAddLine,
@@ -10,6 +10,7 @@ import { enable, isEnabled, disable } from "@tauri-apps/plugin-autostart";
 import { invoke } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
+import { SwitchRow } from "../components/SettingsRow";
 import ThemeSwitcher from "../components/ThemeSwitcher";
 import KeybindingsSettings from "../components/KeybindingsSettings";
 import { useKeybindings } from "../keyboard/KeyboardProvider";
@@ -209,84 +210,56 @@ export default function Configurations() {
           <SectionTitle title={t("tabs.behavior")} />
 
           <div className="flex flex-col gap-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-medium">{t("behavior.markAsRead")}</p>
-              </div>
-              <Switch
-                isSelected={currentMarkAsReadOnHover}
-                onValueChange={handleSetMarkAsReadOnHover}
-                color="primary"
-              />
-            </div>
+            <SwitchRow
+              label={t("behavior.markAsRead")}
+              isSelected={currentMarkAsReadOnHover}
+              onValueChange={handleSetMarkAsReadOnHover}
+            />
 
             <div className="h-px bg-divider" />
 
-            <div className="flex items-center justify-between gap-4">
-              <p className="font-medium">{t("behavior.unreadIndicator")}</p>
-              <Switch
-                isSelected={showUnreadCount}
-                onValueChange={setShowUnreadCount}
-                color="primary"
-              />
-            </div>
+            <SwitchRow
+              label={t("behavior.unreadIndicator")}
+              isSelected={showUnreadCount}
+              onValueChange={setShowUnreadCount}
+            />
 
             <div className="h-px bg-divider" />
 
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="font-medium">{t("behavior.discover")}</p>
-                <p className="text-xs text-foreground-400">{t("behavior.discoverDesc")}</p>
-              </div>
-              <Switch
-                isSelected={discoverEnabled}
-                onValueChange={(v) => { setDiscoverEnabled(v); setDiscoverConsent(v); }}
-                color="primary"
-              />
-            </div>
+            <SwitchRow
+              label={t("behavior.discover")}
+              description={t("behavior.discoverDesc")}
+              isSelected={discoverEnabled}
+              onValueChange={(v) => { setDiscoverEnabled(v); setDiscoverConsent(v); }}
+            />
 
             {!isMobilePlatform && (
               <>
                 <div className="h-px bg-divider" />
 
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className={`font-medium ${isFlatpak ? "text-foreground-400" : ""}`}>
-                      {isFlatpak ? t('behavior.autostartFlatpak') : t('behavior.autostart')}
-                    </p>
-                  </div>
-                  <Switch
-                    isSelected={autostartState}
-                    onValueChange={handleAutostartChange}
-                    isDisabled={isFlatpak}
-                    color="primary"
-                  />
-                </div>
+                <SwitchRow
+                  label={isFlatpak ? t('behavior.autostartFlatpak') : t('behavior.autostart')}
+                  isSelected={autostartState}
+                  onValueChange={handleAutostartChange}
+                  isDisabled={isFlatpak}
+                />
 
                 {!isFlatpak && (
-                  <div className="flex items-center justify-between">
-                    <p className={`font-medium ${autostartState ? "" : "text-foreground-400"}`}>
-                      {t('behavior.startMinimized')}
-                    </p>
-                    <Switch
-                      isSelected={startMinimized}
-                      onValueChange={(v) => { setStartMinimized(v); setStartMinimizedState(v); }}
-                      isDisabled={!autostartState}
-                      color="primary"
-                    />
-                  </div>
+                  <SwitchRow
+                    label={t('behavior.startMinimized')}
+                    isSelected={startMinimized}
+                    onValueChange={(v) => { setStartMinimized(v); setStartMinimizedState(v); }}
+                    isDisabled={!autostartState}
+                  />
                 )}
 
                 <div className="h-px bg-divider" />
 
-                <div className="flex items-center justify-between">
-                  <p className="font-medium">{t('behavior.closeToTray')}</p>
-                  <Switch
-                    isSelected={closeToTray}
-                    onValueChange={(v) => { setCloseToTray(v); setCloseToTrayState(v); }}
-                    color="primary"
-                  />
-                </div>
+                <SwitchRow
+                  label={t('behavior.closeToTray')}
+                  isSelected={closeToTray}
+                  onValueChange={(v) => { setCloseToTray(v); setCloseToTrayState(v); }}
+                />
               </>)}
           </div>
         </section>

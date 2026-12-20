@@ -65,6 +65,7 @@ const EntryFontSettings: React.FC<EntryFontSettingsProps> = ({
                 color={currentFont === font.key ? "primary" : "default"}
                 className={`justify-start shrink-0 ${font.key}`}
                 fullWidth
+                aria-pressed={currentFont === font.key}
                 onPress={() => handleSetCurrentFont(font.key)}
               >
                 {font.label}

@@ -47,6 +47,7 @@ const ThemeSwitcher = () => {
             size="sm"
             radius="full"
             aria-label={color}
+            aria-pressed={themeColor === color}
             variant={themeColor === color ? 'solid' : 'flat'}
             onPress={() => handleSetThemeColor(color)}
             isIconOnly

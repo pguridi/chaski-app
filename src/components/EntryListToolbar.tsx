@@ -6,9 +6,9 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-  Tooltip,
   Checkbox,
 } from "@heroui/react";
+import Tooltip from "./Tooltip";
 import {
   RiCheckDoubleLine,
   RiLayoutGridLine,
