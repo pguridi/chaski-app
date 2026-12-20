@@ -9,6 +9,8 @@ import i18n from '../i18n';
 
 const RELEASES_URL = "https://github.com/a-chacon/chaski-app/releases/latest";
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+/** Off in this fork: the update feed is upstream's, so an update would replace the fork's build. */
+const UPDATES_ENABLED: boolean = false;
 
 let lastCheck = 0;
 let running = false;
@@ -61,6 +63,7 @@ const offerUpdate = async (update: Update) => {
 
 /** Checks for a new version at most once per interval. Silent unless there is one. */
 const checkForUpdates = async () => {
+  if (!UPDATES_ENABLED) return;
   if (running || Date.now() - lastCheck < CHECK_INTERVAL_MS) return;
   running = true;
 

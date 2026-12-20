@@ -16,7 +16,7 @@
       "icons/icon.ico"
     ],
     "resources": [],
-    "createUpdaterArtifacts": true,
+    "createUpdaterArtifacts": false,
     "macOS": {
       "signingIdentity": "-",
       "minimumSystemVersion": "13.3"
