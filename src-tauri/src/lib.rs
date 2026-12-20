@@ -160,8 +160,7 @@ pub fn run() {
                             println!("menu item {:?} not handled", event.id);
                         }
                     })
-                    .icon(tray_icon)
-                    .icon_as_template(cfg!(target_os = "macos"));
+                    .icon_templated(tray_icon);
 
                 #[cfg(target_os = "linux")]
                 {
