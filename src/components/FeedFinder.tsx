@@ -1,9 +1,10 @@
-import { Input, Button, Chip, Spinner, Select, SelectItem } from "@heroui/react";
+import { Input, Button, Chip, Spinner } from "@heroui/react";
 import { RiSearchLine, RiRefreshLine, RiWifiOffLine } from "@remixicon/react";
 import { useState, useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
 import FeedSite from "./FeedSite";
+import SelectField from "./SelectField";
 import { FeedInterface } from "../interfaces";
 import { useAppContext } from "../AppContext";
 import { getDiscoverConsent, setDiscoverConsent } from "../helpers/discoverConsent";
@@ -208,19 +209,16 @@ export default function FeedFinder() {
           autoFocus
         />
         {!isUrlMode && availableFilters && availableFilters.languages.length > 0 && (
-          <Select
+          <SelectField
             variant="bordered"
             size="lg"
             placeholder={t("discover:languagePlaceholder")}
             className="w-36 shrink-0"
-            selectedKeys={selectedLanguage ? [selectedLanguage] : []}
-            onSelectionChange={(keys) => setSelectedLanguage((Array.from(keys)[0] as string) ?? "")}
             aria-label={t("discover:filterByLanguage")}
-          >
-            {availableFilters.languages.map((lang) => (
-              <SelectItem key={lang}>{lang.toUpperCase()}</SelectItem>
-            ))}
-          </Select>
+            options={availableFilters.languages.map((lang) => ({ key: lang, label: lang.toUpperCase() }))}
+            value={selectedLanguage}
+            onValueChange={setSelectedLanguage}
+          />
         )}
         {isUrlMode && (
           <Button color="primary" variant="flat" size="lg" isLoading={isScraping} >
