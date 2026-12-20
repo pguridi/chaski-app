@@ -1,6 +1,6 @@
 {
   "about": "Acerca de Chaski",
-  "aboutCredits": "Software libre y de código abierto, publicado bajo la licencia GPL v3.",
+  "aboutCredits": "Una forma más tranquila de leer la web.\n\nDesarrollado por a-chacon (a-chacon.com). Software libre y de código abierto, publicado bajo la licencia GPL v3.",
   "settings": "Ajustes…",
   "services": "Servicios",
   "hideApp": "Ocultar Chaski",
@@ -46,6 +46,8 @@
   "help": "Ayuda",
   "website": "Chaski en GitHub",
   "feedback": "Enviar comentarios…",
+  "followMastodon": "Seguir en Mastodon",
+  "buyMeCoffee": "Invítame un café",
   "viewLogs": "Ver registros",
   "editCredentials": "Editar credenciales…",
   "deleteAccount": "Eliminar cuenta…",

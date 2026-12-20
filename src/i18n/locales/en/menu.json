@@ -1,6 +1,6 @@
 {
   "about": "About Chaski",
-  "aboutCredits": "Free and open source software, released under the GPL v3 license.",
+  "aboutCredits": "A calmer way to read the web.\n\nDeveloped by a-chacon (a-chacon.com). Free and open source software, released under the GPL v3 license.",
   "settings": "Settings…",
   "services": "Services",
   "hideApp": "Hide Chaski",
@@ -46,6 +46,8 @@
   "help": "Help",
   "website": "Chaski on GitHub",
   "feedback": "Send Feedback…",
+  "followMastodon": "Follow on Mastodon",
+  "buyMeCoffee": "Buy Me a Coffee",
   "viewLogs": "View Logs",
   "editCredentials": "Edit Credentials…",
   "deleteAccount": "Delete Account…",

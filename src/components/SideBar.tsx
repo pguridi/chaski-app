@@ -5,6 +5,7 @@ import { useAppContext } from "../AppContext";
 import AccountItemContent from "./SidebarItem/AccountItemContent";
 import { useTranslation } from "react-i18next";
 import FeedMenu from "./FeedMenu";
+import { isMacOS } from "../helpers/platform";
 
 function SideBar() {
   const { currentAccount, isMobile, setSideBarOpen } = useAppContext();
@@ -54,24 +55,29 @@ function SideBar() {
             {t("readLater")}
           </Link>
 
-          <Link
-            to="/configurations"
-            className={linkClass}
-            activeProps={{ className: "bg-default/40" }}
-            onClick={handleLinkClick}
-          >
-            <RiSettings4Line size={iconSize} className="opacity-90 shrink-0" />
-            {t("configurations")}
-          </Link>
-          <Link
-            to="/about"
-            className={linkClass}
-            activeProps={{ className: "bg-default/40" }}
-            onClick={handleLinkClick}
-          >
-            <RiInformationLine size={iconSize} className="opacity-90 shrink-0" />
-            {t("about")}
-          </Link>
+          {/* macOS has both in the app menu. */}
+          {!isMacOS && (
+            <>
+              <Link
+                to="/configurations"
+                className={linkClass}
+                activeProps={{ className: "bg-default/40" }}
+                onClick={handleLinkClick}
+              >
+                <RiSettings4Line size={iconSize} className="opacity-90 shrink-0" />
+                {t("configurations")}
+              </Link>
+              <Link
+                to="/about"
+                className={linkClass}
+                activeProps={{ className: "bg-default/40" }}
+                onClick={handleLinkClick}
+              >
+                <RiInformationLine size={iconSize} className="opacity-90 shrink-0" />
+                {t("about")}
+              </Link>
+            </>
+          )}
         </div>
 
         <div className="sidebar-section px-3 pt-2 pb-1 flex items-center justify-between">

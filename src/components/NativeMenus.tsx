@@ -15,6 +15,8 @@ import { getActiveDialog } from "../keyboard/navigation";
 import FeedbackModal from "./FeedbackModal";
 
 const WEBSITE = "https://github.com/a-chacon/chaski-app";
+const MASTODON = "https://mastodon.social/@chaskiapp";
+const BUY_ME_A_COFFEE = "https://buymeacoffee.com/achacon";
 
 /** The menus of the bar. macOS looks after the Window and Help menus itself once it knows them. */
 interface AppMenus {
@@ -124,6 +126,11 @@ export default function NativeMenus() {
   const command = (text: string, id: MenuCommand, accelerator?: string) =>
     item(text, () => runMenuCommand(id), accelerator, commands.includes(id));
 
+  const link = (text: string, url: string): NativeMenuItem => ({
+    text,
+    action: () => void openUrl(url).catch(console.error),
+  });
+
   const appMenus: AppMenus = {
     menus: [
       {
@@ -219,7 +226,9 @@ export default function NativeMenus() {
     help: {
       text: t("help"),
       items: [
-        { text: t("website"), action: () => void openUrl(WEBSITE).catch(console.error) },
+        link(t("website"), WEBSITE),
+        link(t("followMastodon"), MASTODON),
+        link(t("buyMeCoffee"), BUY_ME_A_COFFEE),
         separator,
         item(t("feedback"), feedbackModal.onOpen),
         item(t("viewLogs"), () => navigate({ to: "/logs" })),
