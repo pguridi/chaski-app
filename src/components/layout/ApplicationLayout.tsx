@@ -22,6 +22,7 @@ import { KeyboardProvider } from "../../keyboard/KeyboardProvider";
 import { type as osType } from "@tauri-apps/plugin-os";
 import { useSwipeNavigation } from "../../hooks/useSwipeNavigation";
 import { fonts } from "../../helpers/fonts";
+import { isMacOS } from "../../helpers/platform";
 
 interface ApplicationProps {
   children: React.ReactNode;
@@ -521,8 +522,8 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
         <KeyboardProvider>
           <UpdaterBootstrap isMobilePlatform={isMobilePlatform} />
           <div className="h-dvh">
-            <div className="relative h-full rounded-2xl bg-background overflow-hidden flex flex-col shadow-xl">
-              {isTauriApp && <WindowResizeHandles />}
+            <div className={`relative h-full bg-background overflow-hidden flex flex-col ${isMacOS ? "" : "rounded-2xl shadow-xl"}`}>
+              {isTauriApp && !isMacOS && <WindowResizeHandles />}
               {isTauriApp && <WindowTitlebar />}
 
               <div className="relative min-h-0 flex-1 flex gap-2">
