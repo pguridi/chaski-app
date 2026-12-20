@@ -9,9 +9,17 @@
         "decorations": true,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
+        "minWidth": 480,
+        "minHeight": 360,
+        "transparent": true,
+        "windowEffects": {
+          "effects": [
+            "sidebar"
+          ]
+        },
         "trafficLightPosition": {
-          "x": 14,
-          "y": 22
+          "x": 19,
+          "y": 28
         }
       }
     ]

@@ -16,6 +16,7 @@ const MainSectionLayout: React.FC<ApplicationProps> = ({ children }) => {
     const element = document.getElementById("mainDiv");
     if (element) {
       const scrollY = element.scrollTop;
+      element.toggleAttribute("data-scrolled", scrollY > 0);
       const windowHeight = window.innerHeight;
 
       if (scrollY > windowHeight * 1.5) {
