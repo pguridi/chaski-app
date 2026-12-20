@@ -9,6 +9,7 @@ import { AppContext } from "../../AppContext";
 import { AccountInterface, ConfigurationInterface } from "../../interfaces";
 import { load } from '@tauri-apps/plugin-store';
 import FeedbackModal from "../FeedbackModal";
+import SidebarResizer from "../SidebarResizer";
 import WindowTitlebar from "../WindowTitlebar";
 import WindowResizeHandles from "../WindowResizeHandles";
 import { indexAccounts } from "../../helpers/accountsData";
@@ -706,6 +707,7 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
                       className="relative h-full w-full md:w-3/5 lg:w-2/5 xl:w-1/5 transition-all duration-200 ease-out"
                     >
                       <SideBar />
+                      {isMacOS && <SidebarResizer />}
                     </div>
                   )}
 
