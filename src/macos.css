@@ -42,6 +42,7 @@ html[data-platform="macos"] {
     --heroui-hover-opacity: 1;
 
     --mac-fill: rgb(0 0 0 / 0.08);
+    --mac-fill-inactive: rgb(0 0 0 / 0.05);
     --mac-fill-pressed: rgb(0 0 0 / 0.16);
     --mac-group: rgb(0 0 0 / 0.03);
     --mac-separator: rgb(0 0 0 / 0.1);
@@ -59,15 +60,37 @@ html[data-platform="macos"] {
     user-select: none;
   }
 
+  /* The neutral grays of dark windows (NSColor.textBackgroundColor is #1e1e1e). The theme color is only the accent. */
   body[class*="-dark"] {
+    --heroui-background: 0 0% 11.76%;
+    --heroui-content1: 0 0% 15.69%;
+    --heroui-content2: 0 0% 19%;
+    --heroui-content3: 0 0% 25%;
+    --heroui-content4: 0 0% 33%;
+    --heroui-default-50: 0 0% 15.69%;
+    --heroui-default-100: 0 0% 19%;
+    --heroui-default-200: 0 0% 25%;
+    --heroui-default-300: 0 0% 33%;
+    --heroui-default: 0 0% 25%;
+
     --mac-fill: rgb(255 255 255 / 0.1);
+    --mac-fill-inactive: rgb(255 255 255 / 0.06);
     --mac-fill-pressed: rgb(255 255 255 / 0.18);
     --mac-group: rgb(255 255 255 / 0.05);
     --mac-separator: rgb(255 255 255 / 0.12);
     --mac-secondary-label: rgb(255 255 255 / 0.6);
     --mac-field: rgb(255 255 255 / 0.06);
-    --mac-panel: #28282a;
+    --mac-panel: #282828;
     --mac-knob: #e1e1e1;
+
+    --heroui-foreground-400: 0 0% 58%;
+    --heroui-foreground-500: 0 0% 64%;
+    --heroui-foreground-600: 0 0% 72%;
+
+    /* Accent text is one step lighter to read well on the gray. */
+    .text-primary {
+      color: hsl(var(--heroui-primary-600));
+    }
   }
 
   @media (prefers-contrast: more) {
@@ -86,6 +109,12 @@ html[data-platform="macos"] {
   [class*="-light"],
   [class*="-dark"] {
     --heroui-primary-foreground: 0 0% 100%;
+    --mac-accent: hsl(var(--heroui-primary));
+  }
+
+  /* One step darker, so that the white text reads well. */
+  [class*="-dark"] {
+    --mac-accent: hsl(var(--heroui-primary-400));
   }
 
   .yellow-light,
@@ -175,7 +204,7 @@ html[data-platform="macos"] {
   }
 
   button:is(.bg-primary, .bg-primary\/20, .bg-success\/20) {
-    background: hsl(var(--heroui-primary));
+    background: var(--mac-accent);
     color: hsl(var(--heroui-primary-foreground));
 
     &[data-pressed="true"] {
@@ -252,7 +281,7 @@ html[data-platform="macos"] {
     margin: 0;
     opacity: 1;
     font-size: 13px;
-    accent-color: hsl(var(--heroui-primary));
+    accent-color: var(--mac-accent);
     appearance: auto;
 
     + span {
