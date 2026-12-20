@@ -1,6 +1,5 @@
 import ReactDOM from "react-dom/client";
 import "./main.css";
-import "./macos-window.css";
 import "./i18n";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
 
