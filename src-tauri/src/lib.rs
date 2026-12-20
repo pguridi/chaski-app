@@ -141,6 +141,9 @@ pub fn run() {
                 let _tray = tray_builder.build(app)?;
             }
 
+            #[cfg(desktop)]
+            utils::notifications::open_on_click(app.handle());
+
             db::init(app.handle());
             configure_default_app_settings(app);
             let handler_clone_for_feeds = app.handle().clone();
