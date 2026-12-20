@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useTranslation } from 'react-i18next';
 import i18n from "../../i18n";
 import { listen } from "@tauri-apps/api/event";
@@ -289,6 +290,14 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
     getCurrentConfigFontSpace();
     getCurrentConfigMarkAsReadOnHover();
   }, [configurations]);
+
+  // Native dialogs use the window appearance, not the CSS theme.
+  useEffect(() => {
+    if (!isTauriApp || isMobilePlatform || currentTheme === "AUTO") return;
+    getCurrentWindow()
+      .setTheme(currentTheme.endsWith("-dark") ? "dark" : "light")
+      .catch(console.error);
+  }, [currentTheme, isTauriApp, isMobilePlatform]);
 
   useEffect(() => {
     if (sideBarOpen) {
