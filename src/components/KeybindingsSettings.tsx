@@ -34,8 +34,8 @@ export default function KeybindingsSettings() {
   }, [capturing, enabled, addBinding]);
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-foreground-500">{t("keyboard.description")}</p>
+    <div data-settings-group className="flex flex-col gap-4">
+      <p data-settings-row className="text-sm text-foreground-500">{t("keyboard.description")}</p>
 
       <SwitchRow
         label={t("keyboard.enable")}
@@ -49,7 +49,7 @@ export default function KeybindingsSettings() {
       {enabled && <div className="h-px bg-divider" />}
 
       {enabled && ACTION_IDS.map((id) => (
-        <div key={id} className="flex items-center justify-between gap-4 flex-wrap">
+        <div key={id} data-settings-row className="flex items-center justify-between gap-4 flex-wrap">
           <p className="font-medium">{t(`keyboard.actions.${id}`)}</p>
           <div className="flex items-center gap-2 flex-wrap">
             {bindings[id].map((key) => (
@@ -70,7 +70,7 @@ export default function KeybindingsSettings() {
       ))}
 
       {enabled && (
-        <div>
+        <div data-settings-row>
           <Button size="sm" variant="light" color="danger" onPress={resetBindings}>
             {t("keyboard.reset")}
           </Button>

@@ -408,6 +408,130 @@ html[data-platform="macos"] {
     font-size: 11px;
     line-height: 14px;
   }
+
+  /* ── Settings: a grouped form ── */
+
+  [data-settings-header],
+  [data-settings-group] h3,
+  [data-settings-group] > .bg-divider,
+  section:has([data-settings-group]) > div > .bg-divider {
+    display: none;
+  }
+
+  section:has([data-settings-group]) {
+    max-width: 640px;
+    width: 100%;
+    margin-inline: auto;
+    padding: 20px 0 0;
+
+    &:last-child {
+      padding-bottom: 20px;
+    }
+
+    > div:has(> [data-settings-title]) {
+      padding: 0 10px 8px;
+    }
+  }
+
+  [data-settings-title] {
+    font-size: 13px;
+    line-height: 16px;
+  }
+
+  [data-settings-group] {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: none;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--mac-group);
+
+    /* The wrappers of the other platforms step aside, so that every row is in the group. */
+    div:has(> [data-settings-row]) {
+      display: contents;
+    }
+  }
+
+  [data-settings-group] [data-settings-row],
+  [data-settings-group] [data-settings-preview] {
+    max-width: none;
+    margin: -1px 10px 0;
+    padding: 8px 0;
+    border: 0;
+    border-top: 1px solid var(--mac-separator);
+    border-radius: 0;
+  }
+
+  [data-settings-group] [data-settings-row] {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 40px;
+
+    :is(p, div > span) {
+      font-weight: 400;
+    }
+
+    p + p,
+    &:is(p) {
+      color: var(--mac-secondary-label);
+    }
+  }
+
+  [data-settings-group] [data-settings-label] {
+    display: block;
+    flex-shrink: 0;
+    color: inherit;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 16px;
+    text-transform: none;
+
+    /* The label of the row replaces the one inside the control. */
+    ~ [data-slot="base"] [data-slot="label"] {
+      display: none;
+    }
+
+    ~ * {
+      width: auto;
+    }
+
+    ~ :is([data-slot="base"], [role="group"]) {
+      width: 220px;
+    }
+  }
+
+  /* Slider: value and track on one line */
+  [data-settings-group] [data-settings-row] > [role="group"][data-slot="base"] {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+
+    > [data-slot="labelWrapper"] {
+      width: 36px;
+      justify-content: flex-end;
+      font-variant-numeric: tabular-nums;
+    }
+
+    > [data-slot="track-wrapper"] {
+      flex: 1;
+    }
+  }
+
+  /* Theme colors, like the accent colors in System Settings */
+  [data-settings-group] [data-settings-row] button.rounded-full {
+    width: 16px;
+    min-width: 0;
+    height: 16px;
+
+    > svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
 }
 
 /*

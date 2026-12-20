@@ -10,7 +10,7 @@ import { enable, isEnabled, disable } from "@tauri-apps/plugin-autostart";
 import { invoke } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
-import { SwitchRow } from "../components/SettingsRow";
+import { SettingsRow, SwitchRow } from "../components/SettingsRow";
 import ThemeSwitcher from "../components/ThemeSwitcher";
 import KeybindingsSettings from "../components/KeybindingsSettings";
 import { useKeybindings } from "../keyboard/KeyboardProvider";
@@ -32,7 +32,7 @@ export const Route = createLazyFileRoute("/configurations")({
 function SectionTitle({ title }: { title: string }) {
   return (
     <div className="pb-6">
-      <h2 className="text-2xl font-bold">{title}</h2>
+      <h2 data-settings-title className="text-2xl font-bold">{title}</h2>
       <div className="mt-2 h-px bg-divider" />
     </div>
   );
@@ -96,7 +96,7 @@ export default function Configurations() {
     <MainSectionLayout>
       <div className="flex flex-col max-w-(--content-width) mx-auto px-4">
         {/* Page header */}
-        <div className="py-8">
+        <div data-settings-header className="py-8">
           <h1 className="text-3xl pt-2 font-bold">{t("tabs.lookAndFeel")}</h1>
           <p className="pt-1 pb-4 text-foreground-500">
             {t("look.title")} · {t("behavior.title")} · {t("language.title")}
@@ -107,7 +107,7 @@ export default function Configurations() {
         <section className="pb-10">
           <SectionTitle title={t("tabs.lookAndFeel")} />
 
-          <div className="flex flex-col gap-8">
+          <div data-settings-group className="flex flex-col gap-8">
             {/* Theme */}
             <div>
               <h3 className="text-sm font-semibold uppercase tracking-wide text-foreground-500 pb-3">
@@ -122,73 +122,80 @@ export default function Configurations() {
                 {t("look.text")}
               </h3>
               <div className="flex flex-col gap-4 max-w-xs">
-                <Select
-                  variant="bordered"
-                  color="primary"
-                  onChange={(e) => handleSetCurrentFont(e.target.value)}
-                  selectedKeys={[currentFont]}
-                  classNames={{ value: currentFont }}
-                >
-                  {fonts.map((font) => (
-                    <SelectItem key={font.key} className={font.key}>
-                      {font.label}
-                    </SelectItem>
-                  ))}
-                </Select>
+                <SettingsRow label={t("look.font")}>
+                  <Select
+                    aria-label={t("look.font")}
+                    variant="bordered"
+                    color="primary"
+                    onChange={(e) => handleSetCurrentFont(e.target.value)}
+                    selectedKeys={[currentFont]}
+                    classNames={{ value: currentFont }}
+                  >
+                    {fonts.map((font) => (
+                      <SelectItem key={font.key} className={font.key}>
+                        {font.label}
+                      </SelectItem>
+                    ))}
+                  </Select>
+                </SettingsRow>
 
                 {/* Font size */}
-                <div className="flex items-center justify-between gap-2">
-                  <Button
-                    isIconOnly
-                    size="sm"
-                    variant="flat"
-                    aria-label="Decrease font size"
-                    isDisabled={currentFontSize <= MIN_FONT_SIZE}
-                    onPress={() =>
-                      handleSetCurrentFontSize(
-                        Math.max(MIN_FONT_SIZE, currentFontSize - 1),
-                      )
-                    }
-                  >
-                    <RiSubtractLine size={16} />
-                  </Button>
-                  <span className="text-sm font-medium tabular-nums">
-                    {currentFontSize}px
-                  </span>
-                  <Button
-                    isIconOnly
-                    size="sm"
-                    variant="flat"
-                    aria-label="Increase font size"
-                    isDisabled={currentFontSize >= MAX_FONT_SIZE}
-                    onPress={() =>
-                      handleSetCurrentFontSize(
-                        Math.min(MAX_FONT_SIZE, currentFontSize + 1),
-                      )
-                    }
-                  >
-                    <RiAddLine size={16} />
-                  </Button>
-                </div>
+                <SettingsRow label={t("look.fontSize")}>
+                  <div className="flex items-center justify-between gap-2">
+                    <Button
+                      isIconOnly
+                      size="sm"
+                      variant="flat"
+                      aria-label="Decrease font size"
+                      isDisabled={currentFontSize <= MIN_FONT_SIZE}
+                      onPress={() =>
+                        handleSetCurrentFontSize(
+                          Math.max(MIN_FONT_SIZE, currentFontSize - 1),
+                        )
+                      }
+                    >
+                      <RiSubtractLine size={16} />
+                    </Button>
+                    <span className="text-sm font-medium tabular-nums">
+                      {currentFontSize}px
+                    </span>
+                    <Button
+                      isIconOnly
+                      size="sm"
+                      variant="flat"
+                      aria-label="Increase font size"
+                      isDisabled={currentFontSize >= MAX_FONT_SIZE}
+                      onPress={() =>
+                        handleSetCurrentFontSize(
+                          Math.min(MAX_FONT_SIZE, currentFontSize + 1),
+                        )
+                      }
+                    >
+                      <RiAddLine size={16} />
+                    </Button>
+                  </div>
+                </SettingsRow>
 
                 {/* Letter spacing */}
-                <Slider
-                  label={t("look.fontSpace")}
-                  size="sm"
-                  color="primary"
-                  step={0.01}
-                  maxValue={0.1}
-                  minValue={-0.1}
-                  fillOffset={0}
-                  defaultValue={0}
-                  formatOptions={{ signDisplay: "exceptZero" }}
-                  value={currentFontSpace}
-                  onChangeEnd={(value: number | number[]) =>
-                    handleSetCurrentFontSpace(
-                      Array.isArray(value) ? value[0] : value,
-                    )
-                  }
-                />
+                <SettingsRow label={t("look.fontSpace")}>
+                  <Slider
+                    label={t("look.fontSpace")}
+                    size="sm"
+                    color="primary"
+                    step={0.01}
+                    maxValue={0.1}
+                    minValue={-0.1}
+                    fillOffset={0}
+                    defaultValue={0}
+                    formatOptions={{ signDisplay: "exceptZero" }}
+                    value={currentFontSpace}
+                    onChangeEnd={(value: number | number[]) =>
+                      handleSetCurrentFontSpace(
+                        Array.isArray(value) ? value[0] : value,
+                      )
+                    }
+                  />
+                </SettingsRow>
               </div>
             </div>
 
@@ -196,7 +203,7 @@ export default function Configurations() {
             <ContentWidthControl className="max-w-xs" />
 
             {/* Preview */}
-            <div className="border rounded-2xl p-4 max-w-prose">
+            <div data-settings-preview className="border rounded-2xl p-4 max-w-prose">
               <p className="text-xs font-semibold uppercase tracking-wide text-foreground-400 pb-2">
                 {t("look.example")}
               </p>
@@ -209,7 +216,7 @@ export default function Configurations() {
         <section className="pb-10">
           <SectionTitle title={t("tabs.behavior")} />
 
-          <div className="flex flex-col gap-5">
+          <div data-settings-group className="flex flex-col gap-5">
             <SwitchRow
               label={t("behavior.markAsRead")}
               isSelected={currentMarkAsReadOnHover}
@@ -276,17 +283,19 @@ export default function Configurations() {
         <section className="pb-16">
           <SectionTitle title={t("tabs.language")} />
 
-          <div className="max-w-xs">
-            <Select
-              label={t("language.select")}
-              variant="bordered"
-              color="primary"
-              onChange={(e) => handleSetCurrentLanguage(e.target.value)}
-              defaultSelectedKeys={[currentLanguage]}
-            >
-              <SelectItem key="en">English</SelectItem>
-              <SelectItem key="es">Español</SelectItem>
-            </Select>
+          <div data-settings-group className="max-w-xs">
+            <SettingsRow label={t("language.title")}>
+              <Select
+                label={t("language.select")}
+                variant="bordered"
+                color="primary"
+                onChange={(e) => handleSetCurrentLanguage(e.target.value)}
+                defaultSelectedKeys={[currentLanguage]}
+              >
+                <SelectItem key="en">English</SelectItem>
+                <SelectItem key="es">Español</SelectItem>
+              </Select>
+            </SettingsRow>
           </div>
         </section>
       </div>
