@@ -136,20 +136,27 @@ const WindowTitlebar: React.FC = () => {
   }
 
   return (
-    <div className={`border-b border-default-200/70 bg-background/90 backdrop-blur px-1.5 flex items-center select-none gap-1 ${isMobile ? "h-14 px-3" : "h-10"} ${isMacOS && !isFullscreen ? "pl-20" : ""}`}>
-      <div className={`flex items-center ${isMobile ? "w-full justify-between" : ""} text-primary-500`}>
-        <Tooltip content={sideBarOpen ? t("titlebar:collapseSidebar") : t("titlebar:expandSidebar")} delay={300}>
-          <Button
-            color="default"
-            variant="light"
-            isIconOnly
-            size={isMobile ? "md" : "sm"}
-            aria-label={sideBarOpen ? t("titlebar:collapseSidebar") : t("titlebar:expandSidebar")}
-            onPress={() => setSideBarOpen((prev) => !prev)}
-          >
-            {sideBarOpen ? <RiSidebarFoldLine size={isMobile ? 22 : 18} /> : <RiSidebarUnfoldLine size={isMobile ? 22 : 18} />}
-          </Button>
-        </Tooltip>
+    <div
+      className={`border-b border-default-200/70 bg-background/90 backdrop-blur px-1.5 flex items-center select-none gap-1 ${isMobile ? "h-14 px-3" : "h-10"}`}
+      data-titlebar
+      data-sidebar-open={sideBarOpen || undefined}
+      data-fullscreen={isFullscreen || undefined}
+    >
+      <div className={`toolbar-items flex items-center ${isMobile ? "w-full justify-between" : ""} text-primary-500`}>
+        <div className="toolbar-sidebar contents" data-tauri-drag-region>
+          <Tooltip content={sideBarOpen ? t("titlebar:collapseSidebar") : t("titlebar:expandSidebar")} delay={300}>
+            <Button
+              color="default"
+              variant="light"
+              isIconOnly
+              size={isMobile ? "md" : "sm"}
+              aria-label={sideBarOpen ? t("titlebar:collapseSidebar") : t("titlebar:expandSidebar")}
+              onPress={() => setSideBarOpen((prev) => !prev)}
+            >
+              {sideBarOpen ? <RiSidebarFoldLine size={isMobile ? 22 : 18} /> : <RiSidebarUnfoldLine size={isMobile ? 22 : 18} />}
+            </Button>
+          </Tooltip>
+        </div>
         <Tooltip content={t("titlebar:home")} delay={300}>
           <Button
             color="default"
@@ -162,6 +169,7 @@ const WindowTitlebar: React.FC = () => {
             <RiHome2Line size={isMobile ? 22 : 18} />
           </Button>
         </Tooltip>
+        {isMacOS && <div data-tauri-drag-region className="flex-1 h-full min-w-0" />}
         <Tooltip content={t("titlebar:searchFeedsAndEntries")} delay={300}>
           <div>
             <SearchModal size={isMobile ? "md" : "sm"} iconSize={isMobile ? 22 : 18} />
@@ -253,7 +261,7 @@ const WindowTitlebar: React.FC = () => {
         </Popover>
       </div>
 
-      {!isMobile && (
+      {!isMobile && !isMacOS && (
         <div
           data-tauri-drag-region
           className="flex-1 h-full min-w-0"

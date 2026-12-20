@@ -2,6 +2,7 @@
   "collapseSidebar": "Collapse sidebar",
   "home": "Go to home",
   "expandSidebar": "Expand sidebar",
+  "resizeSidebar": "Resize sidebar",
   "applicationMenu": "Application menu",
   "searchFeedsAndEntries": "Search feeds and entries",
   "addNewFeed": "Add new feed",

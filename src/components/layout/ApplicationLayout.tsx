@@ -9,6 +9,7 @@ import { AppContext } from "../../AppContext";
 import { AccountInterface, ConfigurationInterface } from "../../interfaces";
 import { load } from '@tauri-apps/plugin-store';
 import FeedbackModal from "../FeedbackModal";
+import SidebarResizer from "../SidebarResizer";
 import WindowTitlebar from "../WindowTitlebar";
 import WindowResizeHandles from "../WindowResizeHandles";
 import { indexAccounts } from "../../helpers/accountsData";
@@ -71,6 +72,7 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
   const router = useRouter();
   const { dropCache } = useEntries();
   const [sideBarOpen, setSideBarOpen] = useState(true);
+  const [isNarrowWindow, setIsNarrowWindow] = useState(false);
   const [isSidebarHoverVisible, setIsSidebarHoverVisible] = useState(false);
   const [entriesLayout, setEntriesLayout] = useState<string>("list");
   const [entriesOrder, setEntriesOrder] = useState<"desc" | "asc">("desc");
@@ -373,6 +375,37 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
     };
   }, []);
 
+  // Selections and toolbar items are dimmed while the window is in the background.
+  useEffect(() => {
+    if (!isMacOS) return;
+    const setFocused = (focused: boolean) =>
+      document.documentElement.toggleAttribute("data-window-inactive", !focused);
+    getCurrentWindow().isFocused().then(setFocused);
+    const unlisten = getCurrentWindow().onFocusChanged(({ payload }) => setFocused(payload));
+    return () => {
+      unlisten.then((f) => f());
+    };
+  }, []);
+
+  // Like a native split view, hide the sidebar when the window gets too narrow for it
+  // and bring it back when there is room again. Opened in a narrow window, it floats.
+  useEffect(() => {
+    if (!isMacOS) return;
+    const query = window.matchMedia("(min-width: 768px)");
+    let reopen = !query.matches;
+    setIsNarrowWindow(!query.matches);
+    const onChange = () => {
+      setIsNarrowWindow(!query.matches);
+      setSideBarOpen((open) => {
+        if (query.matches) return open || reopen;
+        reopen = open;
+        return false;
+      });
+    };
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+
   useEffect(() => {
     if (!isTauriApp) return;
     const unlisten = listen<string>(NOTIFICATION_OPEN_ROUTE_EVENT, async (event) => {
@@ -648,10 +681,10 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
           <UpdaterBootstrap isMobilePlatform={isMobilePlatform} />
             <div className={`relative h-dvh ${isFloatingWindow ? "p-3" : ""}`}>
                 {isTauriApp && !isMacOS && <WindowResizeHandles />}
-                <div className={`relative h-full bg-background overflow-hidden flex flex-col ${isFloatingWindow ? "rounded-xl shadow-[0_2px_10px_rgba(0,0,0,0.35)]" : isTauriApp && !isMobilePlatform ? "" : "rounded-2xl"}`} >
+                <div className={`relative h-full ${isMacOS ? "" : "bg-background"} overflow-hidden flex flex-col ${isFloatingWindow ? "rounded-xl shadow-[0_2px_10px_rgba(0,0,0,0.35)]" : isTauriApp && !isMobilePlatform ? "" : "rounded-2xl"}`} >
                 {isTauriApp && <WindowTitlebar />}
 
-                <div className="relative min-h-0 flex-1 flex gap-2">
+                <div className="app-panes relative min-h-0 flex-1 flex gap-2">
                   {!sideBarOpen && !isMobile && (
                     <>
                       <div
@@ -661,6 +694,7 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
                       />
 
                       <div
+                        data-sidebar="floating"
                         className={`absolute left-0 top-0 bottom-0 z-50 h-full w-72 max-w-[85vw] shadow-xl transition-all duration-200 ease-out ${isSidebarHoverVisible
                           ? "translate-x-0 opacity-100 pointer-events-auto"
                           : "-translate-x-full opacity-0 pointer-events-none"
@@ -674,8 +708,12 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
                   )}
 
                   {sideBarOpen && !isMobile && (
-                    <div className="relative h-full w-full md:w-3/5 lg:w-2/5 xl:w-1/5 transition-all duration-200 ease-out">
+                    <div
+                      data-sidebar={isNarrowWindow ? "floating" : "docked"}
+                      className="relative h-full w-full md:w-3/5 lg:w-2/5 xl:w-1/5 transition-all duration-200 ease-out"
+                    >
                       <SideBar />
+                      {isMacOS && <SidebarResizer />}
                     </div>
                   )}
 
@@ -693,7 +731,7 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
                     </>
                   )}
 
-                  {children}
+                  <div className="app-content contents">{children}</div>
                   {showOpmlImportAlert && (
                     <div className="fixed bottom-4 left-4 z-50 max-w-lg">
                       <Alert

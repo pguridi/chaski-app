@@ -53,6 +53,8 @@ const FolderItem: React.FC<FolderItemProps> = ({ account, folderName, feeds, isO
           variant="light"
           onPress={toggleFolder}
           data-nav-item
+          aria-label={folder}
+          aria-expanded={isOpen}
           className={`rounded-md ${btnSize}`}
         >
           {isOpen
@@ -68,13 +70,13 @@ const FolderItem: React.FC<FolderItemProps> = ({ account, folderName, feeds, isO
           activeProps={{ className: "bg-default/40" }}
           onClick={handleLinkClick}
         >
-          {folder}
+          <span>{folder}</span>
           {folderUnread > 0 && renderUnread(folderUnread)}
         </Link>
 
       </div>
 
-      <div className={`flex flex-col ml-8 pr-2 py-1 ${isOpen ? "flex" : "hidden"}`}>
+      <div className={`folder-feeds flex flex-col ml-8 pr-2 py-1 ${isOpen ? "flex" : "hidden"}`}>
         {feeds.map((feed) => (
           <Link
             key={feed.id}
