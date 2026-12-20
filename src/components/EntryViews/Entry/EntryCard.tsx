@@ -6,6 +6,7 @@ import EntryActions from "../../EntryActions";
 import { useAppContext } from "../../../AppContext";
 import { updateEntryAsRead } from "../../../helpers/entriesData";
 import { sanitizeUrl } from "../../../helpers/sanitizeUrl";
+import { useEntryMenu } from "../../../hooks/useEntryMenu";
 
 interface EntryCardProps {
   entry: EntryInterface;
@@ -22,6 +23,8 @@ const EntryCard: React.FC<EntryCardProps> = ({ entry: inputEntry, preview = fals
     showHiddenEntries,
     isMobile,
   } = useAppContext();
+
+  const openEntryMenu = useEntryMenu(entry, setEntry);
 
   const isCompact = display === "compact";
   const isGrid = display === "grid";
@@ -99,6 +102,7 @@ const EntryCard: React.FC<EntryCardProps> = ({ entry: inputEntry, preview = fals
     return (
       <div
         ref={cardRef}
+        onContextMenu={preview ? undefined : openEntryMenu}
         key={entry.id}
         className={`py-2 border-b border-default-200 ${entry.read ? "opacity-75" : ""} ${!showHiddenEntries && entry.hide ? "hidden" : ""}`}
       >
@@ -133,6 +137,7 @@ const EntryCard: React.FC<EntryCardProps> = ({ entry: inputEntry, preview = fals
   return (
     <div
       ref={cardRef}
+      onContextMenu={preview ? undefined : openEntryMenu}
       key={entry.id}
       className={`group rounded-xl ${entry.read ? "opacity-75" : ""} ${!showHiddenEntries && entry.hide ? "hidden" : ""}`}
     >
