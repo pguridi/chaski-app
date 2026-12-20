@@ -25,7 +25,7 @@ import { listen } from "@tauri-apps/api/event";
 import EditAccountModal from "./EditAccountModal";
 import { useNotification } from "../NotificationContext";
 
-import { closeWindow } from "../helpers/closeBehavior";
+import { closeWindow, quitOnCloseRequest } from "../helpers/closeBehavior";
 import { isMacOS } from "../helpers/platform";
 import { confirmDelete } from "../helpers/dialogs";
 import { useMenuCommand } from "../helpers/menuCommands";
@@ -58,6 +58,14 @@ const WindowTitlebar: React.FC = () => {
 
   // The traffic lights are hidden in full screen, so the toolbar doesn't need to leave room for them.
   const isFullscreen = useIsFullscreen();
+
+  useEffect(() => {
+    if (!isMacOS) return;
+    const unlisten = quitOnCloseRequest();
+    return () => {
+      unlisten.then((f) => f());
+    };
+  }, []);
 
   useMenuCommand("addAccount", newAccountModal.onOpen);
 
