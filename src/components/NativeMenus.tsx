@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { useAppContext } from "../AppContext";
 import { MenuCommand, runMenuCommand, useAvailableMenuCommands } from "../helpers/menuCommands";
 import { copyItems, NativeMenuItem, openContextMenu, queueMenuTask, separator } from "../helpers/nativeMenu";
+import { useIsFullscreen } from "../hooks/useIsFullscreen";
 import { useListMenuItems } from "../hooks/useListMenuItems";
 import { getActiveDialog } from "../keyboard/navigation";
 import FeedbackModal from "./FeedbackModal";
@@ -93,20 +94,10 @@ export default function NativeMenus() {
   const commands = useAvailableMenuCommands();
   const listItems = useListMenuItems();
   const feedbackModal = useDisclosure();
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const isFullscreen = useIsFullscreen();
   // macOS toggles the check mark of the chosen item by itself: installing the menu again corrects it.
   const [revision, setRevision] = useState(0);
   useContextMenus();
-
-  useEffect(() => {
-    const win = getCurrentWindow();
-    const sync = () => win.isFullscreen().then(setIsFullscreen);
-    sync();
-    const unlisten = win.onResized(sync);
-    return () => {
-      unlisten.then((f) => f());
-    };
-  }, []);
 
   const onboarding = path === "/onboarding";
 
