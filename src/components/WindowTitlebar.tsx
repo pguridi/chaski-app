@@ -25,7 +25,7 @@ import { listen } from "@tauri-apps/api/event";
 import EditAccountModal from "./EditAccountModal";
 import { useNotification } from "../NotificationContext";
 
-import { closeWindow } from "../helpers/closeBehavior";
+import { closeWindow, quitOnCloseRequest } from "../helpers/closeBehavior";
 import { isMacOS } from "../helpers/platform";
 import { confirmDelete } from "../helpers/dialogs";
 import { useMenuCommand } from "../helpers/menuCommands";
@@ -62,9 +62,9 @@ const WindowTitlebar: React.FC = () => {
     if (!isMacOS) return;
     const sync = () => appWindow.isFullscreen().then(setIsFullscreen);
     sync();
-    const unlisten = appWindow.onResized(sync);
+    const unlisten = [appWindow.onResized(sync), quitOnCloseRequest()];
     return () => {
-      unlisten.then((f) => f());
+      unlisten.forEach((u) => u.then((f) => f()));
     };
   }, []);
 

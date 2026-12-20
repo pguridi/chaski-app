@@ -21,7 +21,6 @@ import checkForUpdates from "../../helpers/updater";
 import { KeyboardProvider } from "../../keyboard/KeyboardProvider";
 import { useSwipeNavigation } from "../../hooks/useSwipeNavigation";
 import { isMacOS, isMobilePlatform } from "../../helpers/platform";
-import { quitOnCloseRequest } from "../../helpers/closeBehavior";
 import { useEntries } from "../../IndexEntriesContext";
 
 interface ApplicationProps {
@@ -220,14 +219,6 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
       setIsSidebarHoverVisible(false);
     }
   }, [sideBarOpen]);
-
-  useEffect(() => {
-    if (!isMacOS) return;
-    const unlisten = quitOnCloseRequest();
-    return () => {
-      unlisten.then((f) => f());
-    };
-  }, []);
 
   // Selections and toolbar items are dimmed while the window is in the background.
   useEffect(() => {

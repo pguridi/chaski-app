@@ -138,12 +138,6 @@ pub fn run() {
                 let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
                 let open_i = MenuItem::with_id(app, "open", "Open", true, None::<&str>)?;
                 let menu = Menu::with_items(app, &[&quit_i, &open_i])?;
-                // macOS tints template icons to match the menu bar; they must be monochrome.
-                #[cfg(target_os = "macos")]
-                let tray_icon = tauri::include_image!("icons/tray-macos.png");
-                #[cfg(not(target_os = "macos"))]
-                let tray_icon = app.default_window_icon().unwrap().clone();
-
                 #[cfg_attr(not(target_os = "linux"), allow(unused_mut))]
                 let mut tray_builder = TrayIconBuilder::new()
                     .menu(&menu)
@@ -162,7 +156,14 @@ pub fn run() {
                             println!("menu item {:?} not handled", event.id);
                         }
                     })
-                    .icon_templated(tray_icon);
+                    .icon(app.default_window_icon().unwrap().clone());
+
+                // macOS tints template icons to match the menu bar; they must be monochrome.
+                #[cfg(target_os = "macos")]
+                {
+                    tray_builder =
+                        tray_builder.icon_templated(tauri::include_image!("icons/tray-macos.png"));
+                }
 
                 #[cfg(target_os = "linux")]
                 {
@@ -180,7 +181,10 @@ pub fn run() {
             db::init(app.handle());
             configure_default_app_settings(app);
             #[cfg(desktop)]
-            if autostarted && !starts_minimized(app) {
+            if autostarted
+                && app.store("settings.json")?.get("start-minimized")
+                    != Some(json!({ "value": true }))
+            {
                 if let Some(window) = app.get_webview_window("main") {
                     window.show()?;
                 }
@@ -309,16 +313,6 @@ fn is_flatpak_sandbox() -> bool {
     {
         false
     }
-}
-
-/// Whether the user wants the app to stay in the tray when it is started at login.
-#[cfg(desktop)]
-fn starts_minimized(app: &tauri::App) -> bool {
-    app.store("settings.json")
-        .ok()
-        .and_then(|store| store.get("start-minimized"))
-        .and_then(|setting| setting.get("value")?.as_bool())
-        .unwrap_or(false)
 }
 
 fn configure_default_app_settings(app: &mut tauri::App) {

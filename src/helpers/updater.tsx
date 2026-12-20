@@ -14,8 +14,8 @@ const UPDATES_ENABLED: boolean = false;
 
 let lastCheck = 0;
 let running = false;
-/** Version the user already answered "Later" to; not offered again until the next launch. */
-let postponedVersion: string | null = null;
+/** Version the user already answered the prompt for; not offered again until the next launch. */
+let answeredVersion: string | null = null;
 
 /** Linux packages other than the AppImage are updated by the user, not by the app. */
 const needsManualUpdate = async () =>
@@ -33,13 +33,9 @@ const offerUpdate = async (update: Update) => {
     okLabel: t(manual ? 'update.openReleases' : 'update.download'),
     cancelLabel: t('update.later'),
   });
-  // Whatever the answer, do not offer this version again until the next launch.
-  postponedVersion = update.version;
+  answeredVersion = update.version;
   if (!accepted) return;
-  if (manual) {
-    await openUrl(RELEASES_URL);
-    return;
-  }
+  if (manual) return openUrl(RELEASES_URL);
 
   // From here on the user asked for the update, so a failure has to be reported.
   try {
@@ -77,7 +73,7 @@ const checkForUpdates = async () => {
     const update = await check();
     if (!update) return;
     try {
-      if (update.version !== postponedVersion) await offerUpdate(update);
+      if (update.version !== answeredVersion) await offerUpdate(update);
     } finally {
       // Frees the downloaded package, which stays in memory otherwise.
       await update.close();
