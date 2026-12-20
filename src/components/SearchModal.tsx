@@ -16,6 +16,7 @@ import { SearchResultsInterface } from "../interfaces";
 import { Link } from "@tanstack/react-router";
 import { useAppContext } from "../AppContext";
 import { useTranslation } from 'react-i18next';
+import { useMenuCommand } from "../helpers/menuCommands";
 
 
 interface SearchModalProps {
@@ -28,6 +29,7 @@ export default function SearchModal({ size = "sm", iconSize = 18 }: SearchModalP
   const { t: tTitlebar } = useTranslation('titlebar');
   const { currentAccount } = useAppContext();
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  useMenuCommand("find", onOpen);
   const [value, setValue] = useState("");
   const [results, setResults] = useState<SearchResultsInterface>({
     feeds: [],

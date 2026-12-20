@@ -28,6 +28,7 @@ import { useNotification } from "../NotificationContext";
 import { closeWindow } from "../helpers/closeBehavior";
 import { isMacOS } from "../helpers/platform";
 import { confirmDelete } from "../helpers/dialogs";
+import { useMenuCommand } from "../helpers/menuCommands";
 import { NativeMenuItem, separator } from "../helpers/nativeMenu";
 import MenuPopover from "./MenuPopover";
 
@@ -66,6 +67,8 @@ const WindowTitlebar: React.FC = () => {
       unlisten.then((f) => f());
     };
   }, []);
+
+  useMenuCommand("addAccount", newAccountModal.onOpen);
 
   const openEditModal = (account: AccountInterface) => {
     setAccountToEdit(account);

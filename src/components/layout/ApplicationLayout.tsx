@@ -11,6 +11,7 @@ import { load } from '@tauri-apps/plugin-store';
 import FeedbackModal from "../FeedbackModal";
 import SidebarResizer from "../SidebarResizer";
 import WindowTitlebar from "../WindowTitlebar";
+import NativeMenus from "../NativeMenus";
 import WindowResizeHandles from "../WindowResizeHandles";
 import { indexAccounts } from "../../helpers/accountsData";
 import { useDisclosure } from "@heroui/react";
@@ -673,6 +674,7 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
       <NotificationProvider>
         <KeyboardProvider>
           <UpdaterBootstrap isMobilePlatform={isMobilePlatform} />
+          {isMacOS && <NativeMenus />}
             <div className={`relative h-dvh ${isFloatingWindow ? "p-3" : ""}`}>
                 {isTauriApp && !isMacOS && <WindowResizeHandles />}
                 <div className={`relative h-full ${isMacOS ? "" : "bg-background"} overflow-hidden flex flex-col ${isFloatingWindow ? "rounded-xl shadow-[0_2px_10px_rgba(0,0,0,0.35)]" : isTauriApp && !isMobilePlatform ? "" : "rounded-2xl"}`} >

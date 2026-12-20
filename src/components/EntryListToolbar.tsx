@@ -18,6 +18,7 @@ import {
 } from "@remixicon/react";
 import { useTranslation } from "react-i18next";
 import { useAppContext } from "../AppContext";
+import { useMenuCommand } from "../helpers/menuCommands";
 import { separator } from "../helpers/nativeMenu";
 import { useListMenuItems } from "../hooks/useListMenuItems";
 import MenuPopover from "./MenuPopover";
@@ -58,6 +59,7 @@ const EntryListToolbar: React.FC<EntryListToolbarProps> = ({
   } = useAppContext();
   const [isOpen, setIsOpen] = useState(false);
   const listMenuItems = useListMenuItems();
+  useMenuCommand("reload", reloadLoading ? null : onReload);
 
   const layouts = [
     {

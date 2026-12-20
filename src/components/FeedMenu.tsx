@@ -5,6 +5,7 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import { useTranslation } from "react-i18next";
 import { useAppContext } from "../AppContext";
 import { exportOPML, importOPML } from "../helpers/feedsData";
+import { useMenuCommand } from "../helpers/menuCommands";
 import { separator } from "../helpers/nativeMenu";
 import MenuPopover from "./MenuPopover";
 
@@ -62,6 +63,8 @@ export default function FeedMenu({ iconSize = 18, handleFoldAll, handleUnfoldAll
   };
 
   const canImport = currentAccount?.kind === "local";
+  useMenuCommand("importOpml", canImport && !isImporting ? handleImport : null);
+  useMenuCommand("exportOpml", currentAccount?.id && !isExporting ? handleExport : null);
 
   if (!currentAccount?.id) return null;
 
