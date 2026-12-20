@@ -97,7 +97,7 @@ const AccountItemContent: React.FC<{ account: AccountInterface; foldSignal?: { o
   };
 
   return (
-    <div className="flex flex-col gap-1 px-1">
+    <div className="sidebar-feeds flex flex-col gap-1 px-1">
       {account.kind === 'local' || account.kind === 'greaderapi' ? (
         Object.entries(groupedFeeds)
           .sort(([a], [b]) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true }))

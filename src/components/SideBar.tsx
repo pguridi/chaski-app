@@ -25,7 +25,7 @@ function SideBar() {
   return (
     <nav className={classes} data-nav-zone="sidebar">
       <div className="flex flex-col gap-1">
-        <div className="px-1 flex flex-col py-2 gap-1">
+        <div className="sidebar-links px-1 flex flex-col py-2 gap-1">
           <Link
             to="/"
             className={linkClass}
@@ -74,7 +74,7 @@ function SideBar() {
           </Link>
         </div>
 
-        <div className="px-3 pt-2 pb-1 flex items-center justify-between">
+        <div className="sidebar-section px-3 pt-2 pb-1 flex items-center justify-between">
           <h5 className="font-semibold text-xs uppercase tracking-wide text-foreground-500">{t("feeds")}</h5>
           <div className="flex items-center gap-1">
             <FeedMenu iconSize={isMobile ? 20 : 16} handleFoldAll={handleFoldAll} handleUnfoldAll={handleUnfoldAll} />

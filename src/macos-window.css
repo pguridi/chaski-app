@@ -1,0 +1,327 @@
+/*
+ * macOS window: the sidebar shows the window's `sidebar` material (windowEffects in
+ * tauri.macos.conf.json) and everything else is opaque. The metrics are those AppKit
+ * reports for a medium source list and a unified toolbar on macOS 26.
+ *
+ * data-liquid-glass: macOS 26 and later, where the sidebar is an inset panel and
+ * toolbar items sit on capsules.
+ */
+[data-platform="macos"] {
+  --sidebar-width: 240px;
+  --sidebar-inset: 0px;
+  --sidebar-radius: 0px;
+  --sidebar-selection-radius: 6px;
+  --toolbar-height: 52px;
+  --toolbar-item-size: 28px;
+  --traffic-lights-width: 94px;
+  --mac-separator: rgb(0 0 0 / 0.1);
+  --mac-secondary-label: rgb(0 0 0 / 0.5);
+  --mac-fill: rgb(0 0 0 / 0.08);
+  --mac-fill-inactive: rgb(0 0 0 / 0.05);
+
+  @media (prefers-color-scheme: dark) {
+    --mac-separator: rgb(255 255 255 / 0.1);
+    --mac-secondary-label: rgb(255 255 255 / 0.55);
+    --mac-fill: rgb(255 255 255 / 0.1);
+    --mac-fill-inactive: rgb(255 255 255 / 0.06);
+  }
+
+  @media (prefers-contrast: more) {
+    --mac-separator: currentColor;
+    --mac-secondary-label: currentColor;
+  }
+
+  &[data-liquid-glass] {
+    --sidebar-inset: 8px;
+    --sidebar-radius: 10px;
+    --sidebar-selection-radius: 8px;
+    --toolbar-item-size: 36px;
+  }
+
+  /* Keeps the toolbar's z-index below modals and popovers, which are outside of #root. */
+  & #root {
+    isolation: isolate;
+  }
+
+  /* ---------- Panes ---------- */
+
+  & .app-panes {
+    gap: 0;
+  }
+
+  & .app-content {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    padding-top: var(--toolbar-height);
+    background: hsl(var(--heroui-background));
+  }
+
+  /* The toolbar has no line of its own, only one above content that is scrolled. */
+  & #mainDiv[data-scrolled] {
+    box-shadow: 0 -1px 0 var(--mac-separator);
+  }
+
+  & [data-sidebar] {
+    box-sizing: border-box;
+    flex: none;
+    width: var(--sidebar-width);
+    padding: var(--toolbar-height) 0 var(--sidebar-inset) var(--sidebar-inset);
+    box-shadow: none;
+    isolation: isolate;
+    transition-property: translate, opacity;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  /* The panel. Its spread shadow covers the material around it with the content color. */
+  & [data-sidebar]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: var(--sidebar-inset) 0 var(--sidebar-inset) var(--sidebar-inset);
+    border-radius: var(--sidebar-radius);
+  }
+
+  & [data-sidebar="docked"] {
+    overflow: hidden;
+  }
+
+  & [data-sidebar="docked"]::before {
+    border-right: 1px solid var(--mac-separator);
+  }
+
+  &[data-liquid-glass] [data-sidebar="docked"]::before {
+    border: 0;
+    box-shadow:
+      inset 0 0 0 0.5px var(--mac-separator),
+      0 0 0 24px hsl(var(--heroui-background));
+  }
+
+  & [data-sidebar="floating"] {
+    position: absolute;
+    z-index: 50;
+  }
+
+  /* Over the content there is no window material to show, so blur the page instead. */
+  & [data-sidebar="floating"]::before {
+    background: color-mix(in srgb, hsl(var(--heroui-background) / 0.8), hsl(var(--heroui-foreground)) 6%);
+    backdrop-filter: blur(30px) saturate(1.8);
+    box-shadow:
+      0 0 0 0.5px var(--mac-separator),
+      0 8px 30px rgb(0 0 0 / 0.25);
+
+    @media (prefers-contrast: more) {
+      background: hsl(var(--heroui-background));
+    }
+  }
+
+  /* ---------- Toolbar ---------- */
+
+  & [data-titlebar] {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--toolbar-height);
+    padding: 0 8px 0 0;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+
+  & .toolbar-items {
+    flex: 1;
+    height: 100%;
+    gap: 8px;
+    color: hsl(var(--heroui-foreground));
+  }
+
+  /* Above the panes, which come later in the document. */
+  & .toolbar-items > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Holds the traffic lights and the sidebar button, and is as wide as the sidebar. */
+  & .toolbar-items > .toolbar-sidebar {
+    z-index: 60; /* also above the floating sidebar */
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: 100%;
+    padding-left: var(--traffic-lights-width);
+  }
+
+  @media (min-width: 768px) {
+    & [data-titlebar][data-sidebar-open] .toolbar-sidebar {
+      width: var(--sidebar-width);
+    }
+  }
+
+  & [data-titlebar][data-fullscreen] .toolbar-sidebar {
+    padding-left: 12px;
+  }
+
+  & [data-titlebar] button {
+    min-width: var(--toolbar-item-size);
+    height: var(--toolbar-item-size);
+    border-radius: 6px;
+  }
+
+  & [data-titlebar] button[data-hover="true"] {
+    background: var(--mac-fill);
+  }
+
+  &[data-liquid-glass] [data-titlebar] button {
+    border-radius: 999px;
+  }
+
+  &[data-liquid-glass] [data-titlebar] button:not([data-hover="true"]) {
+    background: var(--mac-fill-inactive);
+  }
+
+  /* Inside the sidebar panel the button has no capsule of its own. */
+  &[data-liquid-glass] [data-sidebar-open] .toolbar-sidebar button:not([data-hover="true"]) {
+    background: none;
+  }
+
+  &[data-window-inactive] [data-titlebar] button {
+    opacity: 0.5;
+  }
+
+  /* ---------- Source list ---------- */
+
+  & nav[data-nav-zone="sidebar"] {
+    position: static;
+    padding: 0 10px 10px;
+    border: 0;
+    background: none;
+    cursor: default;
+  }
+
+  & nav[data-nav-zone="sidebar"] :is(div, nav) {
+    gap: 0;
+  }
+
+  & .sidebar-links,
+  & .sidebar-feeds,
+  & .folder-item,
+  & .folder-header,
+  & .folder-feeds {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* rem keeps the text size setting working: 16px is the default root size. */
+  & nav[data-nav-zone="sidebar"] a {
+    box-sizing: border-box;
+    height: calc(32rem / 16);
+    padding: 0 8px;
+    gap: 7px;
+    border-radius: var(--sidebar-selection-radius);
+    font-size: calc(13rem / 16);
+    opacity: 1;
+    cursor: default;
+  }
+
+  & nav[data-nav-zone="sidebar"] a:focus-visible {
+    outline: 2px solid hsl(var(--heroui-focus));
+    outline-offset: -2px;
+  }
+
+  & nav[data-nav-zone="sidebar"] a:not([data-status="active"]) {
+    background: none;
+  }
+
+  & nav[data-nav-zone="sidebar"] a[data-status="active"] {
+    background: var(--mac-fill);
+    color: hsl(var(--heroui-primary-600));
+
+    @media (prefers-color-scheme: dark) {
+      color: hsl(var(--heroui-primary-700));
+    }
+  }
+
+  &[data-window-inactive] nav[data-nav-zone="sidebar"] a[data-status="active"] {
+    background: var(--mac-fill-inactive);
+  }
+
+  & nav[data-nav-zone="sidebar"] a > svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  & nav[data-nav-zone="sidebar"] a:not([data-status="active"]) > svg {
+    color: var(--mac-secondary-label);
+    opacity: 1;
+  }
+
+  & .sidebar-section {
+    padding: 14px 0 0 6px;
+  }
+
+  & .sidebar-section h5 {
+    font-size: calc(11rem / 16);
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--mac-secondary-label);
+  }
+
+  & .sidebar-section button {
+    width: 24px;
+    min-width: 24px;
+    height: 24px;
+    border-radius: 6px;
+  }
+
+  &[data-window-inactive] .sidebar-section {
+    opacity: 0.6;
+  }
+
+  /* The selection covers the whole row, so the disclosure button lies on top of the link. */
+  & .folder-header {
+    position: relative;
+  }
+
+  & .folder-header button {
+    position: absolute;
+    left: 4px;
+    width: 20px;
+    min-width: 20px;
+    height: 24px;
+    color: var(--mac-secondary-label);
+  }
+
+  & .folder-header button svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  & nav[data-nav-zone="sidebar"] .folder-item a {
+    padding-left: 28px;
+  }
+
+  & .folder-feeds a > div {
+    min-width: 0;
+    gap: 7px;
+  }
+
+  & .folder-feeds a p {
+    font-size: inherit;
+  }
+
+  & .folder-header a > span:first-child,
+  & .folder-feeds a p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & .folder-feeds a img {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+  }
+}
