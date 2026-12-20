@@ -21,7 +21,6 @@ import { Alert, Button } from "@heroui/react";
 import checkForUpdates from "../../helpers/updater";
 import { KeyboardProvider } from "../../keyboard/KeyboardProvider";
 import { type as osType } from "@tauri-apps/plugin-os";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useSwipeNavigation } from "../../hooks/useSwipeNavigation";
 import { fonts } from "../../helpers/fonts";
 import { isMacOS } from "../../helpers/platform";
@@ -343,6 +342,15 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
     getCurrentConfigFontSpace();
     getCurrentConfigMarkAsReadOnHover();
   }, [configurations]);
+
+  // Native dialogs use the window appearance, not the CSS theme.
+  useEffect(() => {
+    if (!isTauriApp || isMobilePlatform) return;
+    // null follows the system; a fixed value would also change prefers-color-scheme.
+    getCurrentWindow()
+      .setTheme(themeMode === "system" ? null : themeMode)
+      .catch(console.error);
+  }, [themeMode, isTauriApp, isMobilePlatform]);
 
   useEffect(() => {
     if (sideBarOpen) {
