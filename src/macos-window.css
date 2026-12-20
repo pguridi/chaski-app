@@ -163,21 +163,21 @@
     padding-left: 12px;
   }
 
-  & [data-titlebar] button {
+  & :is([data-titlebar], [data-entry-toolbar]) button {
     min-width: var(--toolbar-item-size);
     height: var(--toolbar-item-size);
     border-radius: 6px;
   }
 
-  & [data-titlebar] button[data-hover="true"] {
+  & :is([data-titlebar], [data-entry-toolbar]) button[data-hover="true"] {
     background: var(--mac-fill);
   }
 
-  &[data-liquid-glass] [data-titlebar] button {
+  &[data-liquid-glass] :is([data-titlebar], [data-entry-toolbar]) button {
     border-radius: 999px;
   }
 
-  &[data-liquid-glass] [data-titlebar] button:not([data-hover="true"]) {
+  &[data-liquid-glass] :is([data-titlebar], [data-entry-toolbar]) button:not([data-hover="true"]) {
     background: var(--mac-fill-inactive);
   }
 
@@ -186,8 +186,40 @@
     background: none;
   }
 
-  &[data-window-inactive] [data-titlebar] button {
+  &[data-window-inactive] :is([data-titlebar], [data-entry-toolbar]) button {
     opacity: 0.5;
+  }
+
+  /*
+   * The actions of an article: a second row of the toolbar that stays above the text.
+   * It is as wide as the pane; the padding keeps it and the text in the content width.
+   */
+  & :has(> [data-entry-toolbar]) {
+    max-width: none;
+    padding: 0 0 16px;
+
+    & > * {
+      padding-inline: max(16px, calc(50% - var(--content-width) / 2 + 16px));
+    }
+  }
+
+  & [data-entry-toolbar] {
+    padding-block: 4px 8px;
+    background: hsl(var(--heroui-background));
+
+    & > div,
+    & > div > div {
+      gap: 8px;
+    }
+  }
+
+  /* The line of scrolled content moves below this row. */
+  & #mainDiv:has([data-entry-toolbar]) {
+    box-shadow: none;
+  }
+
+  & #mainDiv[data-scrolled] [data-entry-toolbar] {
+    box-shadow: 0 1px 0 var(--mac-separator);
   }
 
   /* ---------- Source list ---------- */

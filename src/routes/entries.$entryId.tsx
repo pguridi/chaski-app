@@ -14,6 +14,7 @@ import { RiArrowDownLine, RiArrowUpLine, RiArrowLeftLine, RiDownloadCloud2Line }
 import { Button, Spinner } from "@heroui/react";
 import Tooltip from "../components/Tooltip";
 import { getEntry, scrapeEntry, updateEntryAsRead } from "../helpers/entriesData";
+import { isMacOS } from "../helpers/platform";
 import { useAppContext } from "../AppContext";
 import { useTranslation } from 'react-i18next';
 import { sanitizeUrl, resolveUrl, resolveSrcSet } from "../helpers/sanitizeUrl";
@@ -152,7 +153,12 @@ function Entry() {
     entry && (
       <MainSectionLayout>
         <div className="flex flex-col md:p-4 mx-auto max-w-(--content-width) w-full min-w-0">
-          <div className="flex justify-between bg-primary-100 border-primary-500 md:border sticky top-0 md:top-3 z-10 p-1.5 md:rounded-xl shadow-md md:shadow-xl [&_button[data-hover=true]]:bg-primary-200! [&_button[data-hover=true]]:text-primary-600!">
+          <div
+            data-entry-toolbar
+            className={isMacOS
+              ? "flex justify-between sticky top-0 z-10"
+              : "flex justify-between bg-primary-100 border-primary-500 md:border sticky top-0 md:top-3 z-10 p-1.5 md:rounded-xl shadow-md md:shadow-xl [&_button[data-hover=true]]:bg-primary-200! [&_button[data-hover=true]]:text-primary-600!"}
+          >
             <div className="flex flex-row">
               <EntryActions
                 entry={entry}
@@ -213,6 +219,7 @@ function Entry() {
                 <Link
                   to="/feeds/$feedId"
                   params={{ feedId: entry.feed!.id!.toString() }}
+                  data-entry-source
                   className="flex gap-2 items-center pt-6"
                 >
                   <img

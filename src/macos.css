@@ -139,6 +139,30 @@ html[data-platform="macos"] {
     line-height: 1.2;
   }
 
+  [data-entry-source] {
+    padding-top: 12px;
+
+    + div {
+      padding-block: 8px 12px;
+    }
+  }
+
+  /* The summary above the line. It is empty in some feeds. */
+  div.article-text {
+    > p:first-child {
+      margin: 0;
+      padding: 8px 0 0;
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    > hr {
+      margin-block: 16px;
+    }
+  }
+
   /* Section titles are in sentence case. */
   .uppercase {
     letter-spacing: 0;
