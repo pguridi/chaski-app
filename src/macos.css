@@ -438,6 +438,88 @@ html[data-platform="macos"] {
     line-height: 14px;
   }
 
+  /* ── Lists of entries ── */
+
+  /* The toolbar above already leaves room. */
+  #mainDiv .py-8:has(h1) {
+    padding-block: 8px 12px;
+
+    :has(> h1),
+    &:has(> h1) {
+      align-items: center;
+    }
+
+    h2 {
+      padding-bottom: 0;
+    }
+
+    button.min-w-10 {
+      width: 28px;
+      min-width: 0;
+      height: 28px;
+    }
+
+    h1 {
+      margin-block: auto;
+      padding-top: 0;
+      font-size: var(--text-3xl);
+      line-height: var(--text-3xl--line-height);
+    }
+  }
+
+  #mainDiv :has(> [data-entry-card="list"]) {
+    gap: 0;
+  }
+
+  [data-entry-card] {
+    h3 {
+      margin-bottom: 2px;
+      font-size: 13px;
+      line-height: 16px;
+    }
+
+    /* Source, date and the actions that appear on hover */
+    > div {
+      min-height: 24px;
+      margin: 0;
+      padding: 0;
+
+      a,
+      :is(span, p) {
+        padding: 0;
+        font-size: 11px;
+        line-height: 14px;
+      }
+
+      img {
+        width: 16px;
+        height: 16px;
+      }
+
+      button {
+        width: 24px;
+        min-width: 0;
+        height: 24px;
+
+        > svg {
+          width: 16px;
+          height: 16px;
+        }
+      }
+    }
+
+    > div:last-child {
+      min-height: 0;
+      margin-top: 4px;
+    }
+  }
+
+  [data-entry-card="list"] {
+    padding-block: 8px;
+    border-bottom: 1px solid var(--mac-separator);
+    border-radius: 0;
+  }
+
   /* ── Settings: a grouped form ── */
 
   [data-settings-header],
