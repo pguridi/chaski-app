@@ -25,6 +25,7 @@ const EntryCard: React.FC<EntryCardProps> = ({ entry: inputEntry, preview = fals
   } = useAppContext();
 
   const openEntryMenu = useEntryMenu(entry, setEntry);
+  const onContextMenu = preview ? undefined : openEntryMenu;
 
   const isCompact = display === "compact";
   const isGrid = display === "grid";
@@ -102,7 +103,7 @@ const EntryCard: React.FC<EntryCardProps> = ({ entry: inputEntry, preview = fals
     return (
       <div
         ref={cardRef}
-        onContextMenu={preview ? undefined : openEntryMenu}
+        onContextMenu={onContextMenu}
         key={entry.id}
         className={`py-2 border-b border-default-200 ${entry.read ? "opacity-75" : ""} ${!showHiddenEntries && entry.hide ? "hidden" : ""}`}
       >
@@ -137,7 +138,7 @@ const EntryCard: React.FC<EntryCardProps> = ({ entry: inputEntry, preview = fals
   return (
     <div
       ref={cardRef}
-      onContextMenu={preview ? undefined : openEntryMenu}
+      onContextMenu={onContextMenu}
       key={entry.id}
       data-entry-card={display}
       className={`group rounded-xl ${entry.read ? "opacity-75" : ""} ${!showHiddenEntries && entry.hide ? "hidden" : ""}`}

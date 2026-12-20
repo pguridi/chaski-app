@@ -24,15 +24,6 @@ export default function MenuPopover({
   contentClassName,
   children,
 }: MenuPopoverProps) {
-  const withTooltip = (button: ReactElement) =>
-    tooltip ? (
-      <Tooltip content={tooltip} delay={300}>
-        <div>{button}</div>
-      </Tooltip>
-    ) : (
-      button
-    );
-
   if (isMacOS) {
     return cloneElement(trigger, {
       "aria-haspopup": "menu",
@@ -41,9 +32,17 @@ export default function MenuPopover({
     });
   }
 
+  const button = <PopoverTrigger>{trigger}</PopoverTrigger>;
+
   return (
     <Popover placement="bottom-end" isOpen={isOpen} onOpenChange={onOpenChange}>
-      {withTooltip(<PopoverTrigger>{trigger}</PopoverTrigger>)}
+      {tooltip ? (
+        <Tooltip content={tooltip} delay={300}>
+          <div>{button}</div>
+        </Tooltip>
+      ) : (
+        button
+      )}
       <PopoverContent className={contentClassName}>{children}</PopoverContent>
     </Popover>
   );
