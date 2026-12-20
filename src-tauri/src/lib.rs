@@ -6,6 +6,8 @@ mod core;
 mod db;
 #[cfg(target_os = "macos")]
 mod settings_window;
+#[cfg(target_os = "macos")]
+mod system_settings;
 mod entities {
     pub(crate) mod accounts;
     pub(crate) mod configurations;
@@ -133,6 +135,8 @@ pub fn run() {
 
     builder
         .setup(move |app| {
+            #[cfg(target_os = "macos")]
+            system_settings::watch(app.handle());
             #[cfg(desktop)]
             if !is_flatpak {
                 let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
@@ -276,7 +280,9 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             settings_window::open_settings_window,
             #[cfg(target_os = "macos")]
-            settings_window::show_settings_pane
+            settings_window::show_settings_pane,
+            #[cfg(target_os = "macos")]
+            system_settings::system_settings
         ])
         .build(ctx)
         .expect("error while building tauri application")

@@ -5,9 +5,10 @@ import { invoke } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { useSettings } from "../SettingsContext";
-import { SettingsRow, SwitchRow } from "./SettingsRow";
+import { AutomaticButton, SettingsRow, SwitchRow } from "./SettingsRow";
 import SelectField from "./SelectField";
 import { fonts } from "../helpers/fonts";
+import { isMacOS } from "../helpers/platform";
 import { AUTOMATIC } from "../helpers/systemSettings";
 import { getCloseToTray, setCloseToTray } from "../helpers/closeBehavior";
 import { getStartMinimized, setStartMinimized } from "../helpers/startMinimized";
@@ -29,6 +30,7 @@ export function TextSettings() {
   const {
     handleSetCurrentFont,
     currentFont,
+    fontSize,
     currentFontSize,
     handleSetCurrentFontSize,
     currentFontSpace,
@@ -52,6 +54,12 @@ export function TextSettings() {
       {/* Font size */}
       <SettingsRow label={t("look.fontSize")}>
         <div className="flex items-center justify-between gap-2">
+          {isMacOS && (
+            <AutomaticButton
+              isSelected={fontSize === AUTOMATIC}
+              onPress={() => handleSetCurrentFontSize(AUTOMATIC)}
+            />
+          )}
           <Button
             isIconOnly
             size="sm"

@@ -586,6 +586,7 @@ name = "chaski"
 version = "0.10.0"
 dependencies = [
  "atom_syndication",
+ "block2",
  "chrono",
  "diesel",
  "diesel_migrations",

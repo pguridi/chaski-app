@@ -68,12 +68,15 @@ tauri-plugin-single-instance = "2"
 tauri-plugin-updater = "2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = [
   "std",
   "objc2-core-foundation",
   "NSAccessibility",
   "NSColor",
+  "NSFont",
+  "NSFontDescriptor",
   "NSImage",
   "NSResponder",
   "NSScreen",
@@ -84,11 +87,15 @@ objc2-app-kit = { version = "0.3", default-features = false, features = [
 ] }
 objc2-foundation = { version = "0.3", default-features = false, features = [
   "std",
+  "block2",
   "NSArray",
   "NSBundle",
   "NSDictionary",
+  "NSNotification",
   "NSObject",
+  "NSOperation",
   "NSString",
   "NSUUID",
+  "NSUserDefaults",
   "NSUserNotification",
 ] }

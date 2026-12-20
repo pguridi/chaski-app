@@ -6,15 +6,22 @@ import { ConfigurationInterface } from "./interfaces";
 import { indexConfigurations, updateConfiguration } from "./helpers/configurationsData";
 import { isMacOS, isMobilePlatform } from "./helpers/platform";
 import { announceSettings, onSettingsChanged } from "./helpers/settingsSync";
-import { AUTOMATIC, DEFAULT_SYSTEM_SETTINGS, isLanguage } from "./helpers/systemSettings";
+import {
+  AUTOMATIC,
+  DEFAULT_SYSTEM_SETTINGS,
+  isLanguage,
+  onSystemSettingsChanged,
+  readSystemSettings,
+} from "./helpers/systemSettings";
 
 export type ThemeMode = "system" | "light" | "dark";
 
+/** The color, the text size and the language may be AUTOMATIC: they follow the system then. */
 export interface Settings {
   themeColor: string;
   themeMode: ThemeMode;
   currentFont: string;
-  currentFontSize: number;
+  fontSize: number | typeof AUTOMATIC;
   currentFontSpace: number;
   currentMarkAsReadOnHover: boolean;
   contentWidth: number;
@@ -26,10 +33,12 @@ export interface SettingsContextInterface extends Settings {
   settingsLoaded: boolean;
   /** The color and the mode that is in use, such as "blue-dark". */
   currentTheme: string;
+  /** The size that is in use. */
+  currentFontSize: number;
   handleSetThemeColor: (color: string) => void;
   handleSetThemeMode: (mode: ThemeMode) => void;
   handleSetCurrentFont: (font: string) => void;
-  handleSetCurrentFontSize: (fontSize: number) => void;
+  handleSetCurrentFontSize: (fontSize: Settings["fontSize"]) => void;
   handleSetCurrentFontSpace: (fontSpace: number) => void;
   handleSetMarkAsReadOnHover: (markAsRead: boolean) => void;
   handleSetContentWidth: (width: number) => void;
@@ -37,10 +46,10 @@ export interface SettingsContextInterface extends Settings {
 }
 
 const DEFAULTS: Settings = {
-  themeColor: "orange",
+  themeColor: isMacOS ? AUTOMATIC : "orange",
   themeMode: "system",
   currentFont: "font-arial",
-  currentFontSize: 16,
+  fontSize: isMacOS ? AUTOMATIC : 16,
   currentFontSpace: 0,
   currentMarkAsReadOnHover: false,
   contentWidth: 768,
@@ -50,7 +59,7 @@ const DEFAULTS: Settings = {
 /** Where each setting is stored: a row of the configurations table, or a key of settings.json. */
 const CONFIGURATIONS: Partial<Record<keyof Settings, string>> = {
   currentFont: "APP_FONT",
-  currentFontSize: "APP_FONT_SIZE",
+  fontSize: "APP_FONT_SIZE",
   currentFontSpace: "APP_FONT_SPACE",
   currentMarkAsReadOnHover: "MARK_AS_READ_ON_HOVER",
 };
@@ -76,22 +85,27 @@ async function save(settings: Partial<Settings>) {
   }
 }
 
+/** The first values come from the database. The dates differ once someone has picked another one. */
+const isUntouched = (row: ConfigurationInterface) => row.updated_at === row.created_at;
+
 async function readConfigurations(): Promise<Partial<Settings>> {
   configurations = await indexConfigurations();
   const row = (key: keyof Settings) => configurations.find((x) => x.name === CONFIGURATIONS[key]);
 
   const font = row("currentFont");
-  const fontSize = row("currentFontSize");
+  const fontSize = row("fontSize");
   const fontSpace = row("currentFontSpace");
   const settings: Partial<Settings> = {
     currentMarkAsReadOnHover: row("currentMarkAsReadOnHover")?.value === "true",
   };
   if (font) settings.currentFont = font.value;
-  if (fontSize) settings.currentFontSize = Number(fontSize.value);
+  if (fontSize) {
+    const isAutomatic = fontSize.value === AUTOMATIC || (isMacOS && isUntouched(fontSize));
+    settings.fontSize = isAutomatic ? AUTOMATIC : Number(fontSize.value);
+  }
   if (fontSpace) settings.currentFontSpace = Number(fontSpace.value);
 
-  // Arial comes from the database. Its dates differ once someone has picked a font.
-  if (isMacOS && font?.value === "font-arial" && font.updated_at === font.created_at) {
+  if (isMacOS && font?.value === "font-arial" && isUntouched(font)) {
     settings.currentFont = "font-system";
     await save({ currentFont: "font-system" });
   }
@@ -151,14 +165,16 @@ export const useSettings = () => {
 /** Reads, applies and stores the appearance, reading and language settings of a window. */
 export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [settings, setSettings] = useState<Settings>(DEFAULTS);
+  const [system, setSystem] = useState(DEFAULT_SYSTEM_SETTINGS);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [systemDark, setSystemDark] = useState<boolean>(
     () => window.matchMedia('(prefers-color-scheme: dark)').matches,
   );
-  const { themeColor, themeMode, currentFont, currentFontSize, currentFontSpace, currentLanguage } = settings;
+  const { themeColor, themeMode, currentFont, currentFontSpace, currentLanguage } = settings;
   const resolvedMode = themeMode === "system" ? (systemDark ? "dark" : "light") : themeMode;
-  const currentTheme = `${themeColor}-${resolvedMode}`;
-  const language = isLanguage(currentLanguage) ? currentLanguage : DEFAULT_SYSTEM_SETTINGS.language;
+  const currentTheme = `${themeColor === AUTOMATIC ? system.themeColor : themeColor}-${resolvedMode}`;
+  const currentFontSize = settings.fontSize === AUTOMATIC ? system.textSize : settings.fontSize;
+  const language = isLanguage(currentLanguage) ? currentLanguage : system.language;
 
   const apply = (changed: Partial<Settings>) => setSettings((current) => ({ ...current, ...changed }));
 
@@ -169,9 +185,13 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   useEffect(() => {
-    Promise.allSettled([readConfigurations().then(apply), readStore().then(apply)])
-      .then(() => setSettingsLoaded(true));
-    return onSettingsChanged(apply);
+    Promise.allSettled([
+      readConfigurations().then(apply),
+      readStore().then(apply),
+      readSystemSettings().then(setSystem),
+    ]).then(() => setSettingsLoaded(true));
+    const unlisten = [onSettingsChanged(apply), onSystemSettingsChanged(setSystem)];
+    return () => unlisten.forEach((f) => f());
   }, []);
 
   useEffect(() => {
@@ -220,11 +240,12 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         ...settings,
         settingsLoaded,
         currentTheme,
+        currentFontSize,
         // Both are stored, so that the legacy `theme` value is not read again.
         handleSetThemeColor: (color) => change({ themeColor: color, themeMode }),
         handleSetThemeMode: (mode) => change({ themeMode: mode, themeColor }),
         handleSetCurrentFont: (font) => font && change({ currentFont: font }),
-        handleSetCurrentFontSize: (fontSize) => change({ currentFontSize: fontSize }),
+        handleSetCurrentFontSize: (fontSize) => change({ fontSize }),
         handleSetCurrentFontSpace: (fontSpace) => change({ currentFontSpace: fontSpace }),
         handleSetMarkAsReadOnHover: (markAsRead) => change({ currentMarkAsReadOnHover: markAsRead }),
         handleSetContentWidth: (width) => change({ contentWidth: width }),

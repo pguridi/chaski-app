@@ -2,7 +2,9 @@ import { Button } from "@heroui/react";
 import { RiCheckLine } from '@remixicon/react';
 import { useTranslation } from "react-i18next";
 import { useSettings } from "../SettingsContext";
-import { SettingsRow } from "./SettingsRow";
+import { isMacOS } from "../helpers/platform";
+import { AUTOMATIC } from "../helpers/systemSettings";
+import { AutomaticButton, SettingsRow } from "./SettingsRow";
 import SelectField from "./SelectField";
 
 const COLORS = ['orange', 'green', 'red', 'blue', 'purple', 'yellow'];
@@ -28,14 +30,23 @@ const ThemeSwitcher = () => {
           variant="bordered"
           color="primary"
           className="max-w-xs"
-          options={MODES.map((mode) => ({ key: mode, label: t(`look.mode.${mode}`) }))}
+          options={MODES.map((mode) => ({
+            key: mode,
+            label: isMacOS && mode === "system" ? t("look.automatic") : t(`look.mode.${mode}`),
+          }))}
           value={themeMode}
           onValueChange={(mode) => handleSetThemeMode(mode as typeof MODES[number])}
         />
       </SettingsRow>
 
       <SettingsRow label={t("look.themeColor")}>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {isMacOS && (
+            <AutomaticButton
+              isSelected={themeColor === AUTOMATIC}
+              onPress={() => handleSetThemeColor(AUTOMATIC)}
+            />
+          )}
           {COLORS.map((color) => (
             <Button
               key={color}
