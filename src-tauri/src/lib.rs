@@ -178,7 +178,10 @@ pub fn run() {
             db::init(app.handle());
             configure_default_app_settings(app);
             #[cfg(desktop)]
-            if autostarted && !starts_minimized(app) {
+            if autostarted
+                && app.store("settings.json")?.get("start-minimized")
+                    != Some(json!({ "value": true }))
+            {
                 if let Some(window) = app.get_webview_window("main") {
                     window.show()?;
                 }
@@ -286,16 +289,6 @@ fn is_flatpak_sandbox() -> bool {
     {
         false
     }
-}
-
-/// Whether the user wants the app to stay in the tray when it is started at login.
-#[cfg(desktop)]
-fn starts_minimized(app: &tauri::App) -> bool {
-    app.store("settings.json")
-        .ok()
-        .and_then(|store| store.get("start-minimized"))
-        .and_then(|setting| setting.get("value")?.as_bool())
-        .unwrap_or(false)
 }
 
 fn configure_default_app_settings(app: &mut tauri::App) {
