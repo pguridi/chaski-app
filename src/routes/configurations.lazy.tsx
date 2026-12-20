@@ -1,6 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import MainSectionLayout from "../components/layout/MainSectionLayout";
-import { Button, Slider, Switch } from "@heroui/react";
+import { Button, Slider } from "@heroui/react";
 import { useAppContext } from "../AppContext";
 import {
   RiAddLine,
@@ -10,6 +10,7 @@ import { enable, isEnabled, disable } from "@tauri-apps/plugin-autostart";
 import { invoke } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
+import { SettingsRow, SwitchRow } from "../components/SettingsRow";
 import SelectField from "../components/SelectField";
 import ThemeSwitcher from "../components/ThemeSwitcher";
 import KeybindingsSettings from "../components/KeybindingsSettings";
@@ -32,7 +33,7 @@ export const Route = createLazyFileRoute("/configurations")({
 function SectionTitle({ title }: { title: string }) {
   return (
     <div className="pb-6">
-      <h2 className="text-2xl font-bold">{title}</h2>
+      <h2 data-settings-title className="text-2xl font-bold">{title}</h2>
       <div className="mt-2 h-px bg-divider" />
     </div>
   );
@@ -96,7 +97,7 @@ export default function Configurations() {
     <MainSectionLayout>
       <div className="flex flex-col max-w-(--content-width) mx-auto px-4">
         {/* Page header */}
-        <div className="py-8">
+        <div data-settings-header className="py-8">
           <h1 className="text-3xl pt-2 font-bold">{t("tabs.lookAndFeel")}</h1>
           <p className="pt-1 pb-4 text-foreground-500">
             {t("look.title")} · {t("behavior.title")} · {t("language.title")}
@@ -107,7 +108,7 @@ export default function Configurations() {
         <section className="pb-10">
           <SectionTitle title={t("tabs.lookAndFeel")} />
 
-          <div className="flex flex-col gap-8">
+          <div data-settings-group className="flex flex-col gap-8">
             {/* Theme */}
             <div>
               <h3 className="text-sm font-semibold uppercase tracking-wide text-foreground-500 pb-3">
@@ -122,69 +123,75 @@ export default function Configurations() {
                 {t("look.text")}
               </h3>
               <div className="flex flex-col gap-4 max-w-xs">
-                <SelectField
-                  aria-label={t("look.text")}
-                  variant="bordered"
-                  color="primary"
-                  classNames={{ value: currentFont }}
-                  options={fonts.map((font) => ({ ...font, className: font.key }))}
-                  value={currentFont}
-                  onValueChange={handleSetCurrentFont}
-                />
+                <SettingsRow label={t("look.font")}>
+                  <SelectField
+                    aria-label={t("look.font")}
+                    variant="bordered"
+                    color="primary"
+                    classNames={{ value: currentFont }}
+                    options={fonts.map((font) => ({ ...font, className: font.key }))}
+                    value={currentFont}
+                    onValueChange={handleSetCurrentFont}
+                  />
+                </SettingsRow>
 
                 {/* Font size */}
-                <div className="flex items-center justify-between gap-2">
-                  <Button
-                    isIconOnly
-                    size="sm"
-                    variant="flat"
-                    aria-label="Decrease font size"
-                    isDisabled={currentFontSize <= MIN_FONT_SIZE}
-                    onPress={() =>
-                      handleSetCurrentFontSize(
-                        Math.max(MIN_FONT_SIZE, currentFontSize - 1),
-                      )
-                    }
-                  >
-                    <RiSubtractLine size={16} />
-                  </Button>
-                  <span className="text-sm font-medium tabular-nums">
-                    {currentFontSize}px
-                  </span>
-                  <Button
-                    isIconOnly
-                    size="sm"
-                    variant="flat"
-                    aria-label="Increase font size"
-                    isDisabled={currentFontSize >= MAX_FONT_SIZE}
-                    onPress={() =>
-                      handleSetCurrentFontSize(
-                        Math.min(MAX_FONT_SIZE, currentFontSize + 1),
-                      )
-                    }
-                  >
-                    <RiAddLine size={16} />
-                  </Button>
-                </div>
+                <SettingsRow label={t("look.fontSize")}>
+                  <div className="flex items-center justify-between gap-2">
+                    <Button
+                      isIconOnly
+                      size="sm"
+                      variant="flat"
+                      aria-label="Decrease font size"
+                      isDisabled={currentFontSize <= MIN_FONT_SIZE}
+                      onPress={() =>
+                        handleSetCurrentFontSize(
+                          Math.max(MIN_FONT_SIZE, currentFontSize - 1),
+                        )
+                      }
+                    >
+                      <RiSubtractLine size={16} />
+                    </Button>
+                    <span className="text-sm font-medium tabular-nums">
+                      {currentFontSize}px
+                    </span>
+                    <Button
+                      isIconOnly
+                      size="sm"
+                      variant="flat"
+                      aria-label="Increase font size"
+                      isDisabled={currentFontSize >= MAX_FONT_SIZE}
+                      onPress={() =>
+                        handleSetCurrentFontSize(
+                          Math.min(MAX_FONT_SIZE, currentFontSize + 1),
+                        )
+                      }
+                    >
+                      <RiAddLine size={16} />
+                    </Button>
+                  </div>
+                </SettingsRow>
 
                 {/* Letter spacing */}
-                <Slider
-                  label={t("look.fontSpace")}
-                  size="sm"
-                  color="primary"
-                  step={0.01}
-                  maxValue={0.1}
-                  minValue={-0.1}
-                  fillOffset={0}
-                  defaultValue={0}
-                  formatOptions={{ signDisplay: "always" }}
-                  value={currentFontSpace}
-                  onChangeEnd={(value: number | number[]) =>
-                    handleSetCurrentFontSpace(
-                      Array.isArray(value) ? value[0] : value,
-                    )
-                  }
-                />
+                <SettingsRow label={t("look.fontSpace")}>
+                  <Slider
+                    label={t("look.fontSpace")}
+                    size="sm"
+                    color="primary"
+                    step={0.01}
+                    maxValue={0.1}
+                    minValue={-0.1}
+                    fillOffset={0}
+                    defaultValue={0}
+                    formatOptions={{ signDisplay: "exceptZero" }}
+                    value={currentFontSpace}
+                    onChangeEnd={(value: number | number[]) =>
+                      handleSetCurrentFontSpace(
+                        Array.isArray(value) ? value[0] : value,
+                      )
+                    }
+                  />
+                </SettingsRow>
               </div>
             </div>
 
@@ -192,11 +199,11 @@ export default function Configurations() {
             <ContentWidthControl className="max-w-xs" />
 
             {/* Preview */}
-            <div className="border rounded-2xl p-4 max-w-prose">
+            <div data-settings-preview className="border rounded-2xl p-4 max-w-prose">
               <p className="text-xs font-semibold uppercase tracking-wide text-foreground-400 pb-2">
                 {t("look.example")}
               </p>
-              <p className="text-sm leading-relaxed">{t("look.exampleText")}</p>
+              <p className="article-text text-sm leading-relaxed">{t("look.exampleText")}</p>
             </div>
           </div>
         </section>
@@ -205,85 +212,57 @@ export default function Configurations() {
         <section className="pb-10">
           <SectionTitle title={t("tabs.behavior")} />
 
-          <div className="flex flex-col gap-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-medium">{t("behavior.markAsRead")}</p>
-              </div>
-              <Switch
-                isSelected={currentMarkAsReadOnHover}
-                onValueChange={handleSetMarkAsReadOnHover}
-                color="primary"
-              />
-            </div>
+          <div data-settings-group className="flex flex-col gap-5">
+            <SwitchRow
+              label={t("behavior.markAsRead")}
+              isSelected={currentMarkAsReadOnHover}
+              onValueChange={handleSetMarkAsReadOnHover}
+            />
 
             <div className="h-px bg-divider" />
 
-            <div className="flex items-center justify-between gap-4">
-              <p className="font-medium">{t("behavior.unreadIndicator")}</p>
-              <Switch
-                isSelected={showUnreadCount}
-                onValueChange={setShowUnreadCount}
-                color="primary"
-              />
-            </div>
+            <SwitchRow
+              label={t("behavior.unreadIndicator")}
+              isSelected={showUnreadCount}
+              onValueChange={setShowUnreadCount}
+            />
 
             <div className="h-px bg-divider" />
 
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="font-medium">{t("behavior.discover")}</p>
-                <p className="text-xs text-foreground-400">{t("behavior.discoverDesc")}</p>
-              </div>
-              <Switch
-                isSelected={discoverEnabled}
-                onValueChange={(v) => { setDiscoverEnabled(v); setDiscoverConsent(v); }}
-                color="primary"
-              />
-            </div>
+            <SwitchRow
+              label={t("behavior.discover")}
+              description={t("behavior.discoverDesc")}
+              isSelected={discoverEnabled}
+              onValueChange={(v) => { setDiscoverEnabled(v); setDiscoverConsent(v); }}
+            />
 
             {!isMobilePlatform && (
               <>
                 <div className="h-px bg-divider" />
 
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className={`font-medium ${isFlatpak ? "text-foreground-400" : ""}`}>
-                      {isFlatpak ? t('behavior.autostartFlatpak') : t('behavior.autostart')}
-                    </p>
-                  </div>
-                  <Switch
-                    isSelected={autostartState}
-                    onValueChange={handleAutostartChange}
-                    isDisabled={isFlatpak}
-                    color="primary"
-                  />
-                </div>
+                <SwitchRow
+                  label={isFlatpak ? t('behavior.autostartFlatpak') : t('behavior.autostart')}
+                  isSelected={autostartState}
+                  onValueChange={handleAutostartChange}
+                  isDisabled={isFlatpak}
+                />
 
                 {!isFlatpak && (
-                  <div className="flex items-center justify-between">
-                    <p className={`font-medium ${autostartState ? "" : "text-foreground-400"}`}>
-                      {t('behavior.startMinimized')}
-                    </p>
-                    <Switch
-                      isSelected={startMinimized}
-                      onValueChange={(v) => { setStartMinimized(v); setStartMinimizedState(v); }}
-                      isDisabled={!autostartState}
-                      color="primary"
-                    />
-                  </div>
+                  <SwitchRow
+                    label={t('behavior.startMinimized')}
+                    isSelected={startMinimized}
+                    onValueChange={(v) => { setStartMinimized(v); setStartMinimizedState(v); }}
+                    isDisabled={!autostartState}
+                  />
                 )}
 
                 <div className="h-px bg-divider" />
 
-                <div className="flex items-center justify-between">
-                  <p className="font-medium">{t('behavior.closeToTray')}</p>
-                  <Switch
-                    isSelected={closeToTray}
-                    onValueChange={(v) => { setCloseToTray(v); setCloseToTrayState(v); }}
-                    color="primary"
-                  />
-                </div>
+                <SwitchRow
+                  label={t('behavior.closeToTray')}
+                  isSelected={closeToTray}
+                  onValueChange={(v) => { setCloseToTray(v); setCloseToTrayState(v); }}
+                />
               </>)}
           </div>
         </section>
@@ -300,15 +279,17 @@ export default function Configurations() {
         <section className="pb-16">
           <SectionTitle title={t("tabs.language")} />
 
-          <div className="max-w-xs">
-            <SelectField
-              label={t("language.select")}
-              variant="bordered"
-              color="primary"
-              options={[{ key: "en", label: "English" }, { key: "es", label: "Español" }]}
-              value={currentLanguage}
-              onValueChange={handleSetCurrentLanguage}
-            />
+          <div data-settings-group className="max-w-xs">
+            <SettingsRow label={t("language.title")}>
+              <SelectField
+                label={t("language.select")}
+                variant="bordered"
+                color="primary"
+                options={[{ key: "en", label: "English" }, { key: "es", label: "Español" }]}
+                value={currentLanguage}
+                onValueChange={handleSetCurrentLanguage}
+              />
+            </SettingsRow>
           </div>
         </section>
       </div>

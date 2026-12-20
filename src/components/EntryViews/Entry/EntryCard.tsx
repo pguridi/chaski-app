@@ -139,6 +139,7 @@ const EntryCard: React.FC<EntryCardProps> = ({ entry: inputEntry, preview = fals
       ref={cardRef}
       onContextMenu={preview ? undefined : openEntryMenu}
       key={entry.id}
+      data-entry-card={display}
       className={`group rounded-xl ${entry.read ? "opacity-75" : ""} ${!showHiddenEntries && entry.hide ? "hidden" : ""}`}
     >
       {entry.feed && (

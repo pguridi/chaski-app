@@ -3,9 +3,9 @@ import {
   Button,
   ButtonGroup,
   Divider,
-  Tooltip,
   Checkbox,
 } from "@heroui/react";
+import Tooltip from "./Tooltip";
 import {
   RiCheckDoubleLine,
   RiLayoutGridLine,

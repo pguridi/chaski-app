@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Button, Chip, Switch } from "@heroui/react";
+import { Button, Chip } from "@heroui/react";
 import { useTranslation } from "react-i18next";
+import { SwitchRow } from "./SettingsRow";
 import { useKeybindings } from "../keyboard/KeyboardProvider";
 import { ACTION_IDS, ActionId, eventToBinding, formatKey } from "../keyboard/keybindings";
 
@@ -33,26 +34,22 @@ export default function KeybindingsSettings() {
   }, [capturing, enabled, addBinding]);
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-foreground-500">{t("keyboard.description")}</p>
+    <div data-settings-group className="flex flex-col gap-4">
+      <p data-settings-row className="text-sm text-foreground-500">{t("keyboard.description")}</p>
 
-      <div className="flex items-center justify-between">
-        <p className="font-medium">{t("keyboard.enable")}</p>
-        <Switch
-          isSelected={enabled}
-          onValueChange={(value) => {
-            setCapturing(null);
-            setEnabled(value);
-          }}
-          color="primary"
-          aria-label={t("keyboard.enable")}
-        />
-      </div>
+      <SwitchRow
+        label={t("keyboard.enable")}
+        isSelected={enabled}
+        onValueChange={(value) => {
+          setCapturing(null);
+          setEnabled(value);
+        }}
+      />
 
       {enabled && <div className="h-px bg-divider" />}
 
       {enabled && ACTION_IDS.map((id) => (
-        <div key={id} className="flex items-center justify-between gap-4 flex-wrap">
+        <div key={id} data-settings-row className="flex items-center justify-between gap-4 flex-wrap">
           <p className="font-medium">{t(`keyboard.actions.${id}`)}</p>
           <div className="flex items-center gap-2 flex-wrap">
             {bindings[id].map((key) => (
@@ -73,7 +70,7 @@ export default function KeybindingsSettings() {
       ))}
 
       {enabled && (
-        <div>
+        <div data-settings-row>
           <Button size="sm" variant="light" color="danger" onPress={resetBindings}>
             {t("keyboard.reset")}
           </Button>

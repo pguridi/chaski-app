@@ -6,7 +6,6 @@ import {
   ModalContent,
   ModalFooter,
   ModalHeader,
-  Tooltip,
   useDisclosure,
 } from "@heroui/react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -18,6 +17,7 @@ import NewAccountModal from "./NewAccountModal";
 import { AccountInterface } from "../interfaces";
 import { deleteAccount } from "../helpers/accountsData";
 import SearchModal from "./SearchModal";
+import Tooltip from "./Tooltip";
 
 
 import { useTranslation } from "react-i18next";

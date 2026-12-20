@@ -6,12 +6,12 @@ import {
   ModalFooter,
   Button,
   Input,
-  Switch,
   Textarea,
 
 } from "@heroui/react";
 import { FeedInterface } from "../interfaces";
 import FolderField from "./FolderField";
+import Switch from "./Switch";
 import { updateFeed } from "../helpers/feedsData";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

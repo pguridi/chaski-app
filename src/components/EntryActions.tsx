@@ -8,7 +8,8 @@ import {
   RiEyeLine,
 } from "@remixicon/react";
 import { EntryInterface } from "../interfaces";
-import { Tooltip, Button } from "@heroui/react";
+import { Button } from "@heroui/react";
+import Tooltip from "./Tooltip";
 import {
   updateEntryAsRead,
   updateEntryAsUnRead,

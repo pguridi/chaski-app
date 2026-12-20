@@ -34,12 +34,11 @@ export default function MenuPopover({
     );
 
   if (isMacOS) {
-    return withTooltip(
-      cloneElement(trigger, {
-        "aria-haspopup": "menu",
-        onPress: (event) => popupMenuBelow(event.target, menuItems()),
-      }),
-    );
+    return cloneElement(trigger, {
+      "aria-haspopup": "menu",
+      title: tooltip ?? trigger.props.title,
+      onPress: (event) => popupMenuBelow(event.target, menuItems()),
+    });
   }
 
   return (

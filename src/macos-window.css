@@ -3,6 +3,8 @@
  * tauri.macos.conf.json) and everything else is opaque. The metrics are those AppKit
  * reports for a medium source list and a unified toolbar on macOS 26.
  *
+ * The --mac-* colors are in macos.css.
+ *
  * data-liquid-glass: macOS 26 and later, where the sidebar is an inset panel and
  * toolbar items sit on capsules.
  */
@@ -14,22 +16,6 @@
   --toolbar-height: 52px;
   --toolbar-item-size: 28px;
   --traffic-lights-width: 94px;
-  --mac-separator: rgb(0 0 0 / 0.1);
-  --mac-secondary-label: rgb(0 0 0 / 0.5);
-  --mac-fill: rgb(0 0 0 / 0.08);
-  --mac-fill-inactive: rgb(0 0 0 / 0.05);
-
-  @media (prefers-color-scheme: dark) {
-    --mac-separator: rgb(255 255 255 / 0.1);
-    --mac-secondary-label: rgb(255 255 255 / 0.55);
-    --mac-fill: rgb(255 255 255 / 0.1);
-    --mac-fill-inactive: rgb(255 255 255 / 0.06);
-  }
-
-  @media (prefers-contrast: more) {
-    --mac-separator: currentColor;
-    --mac-secondary-label: currentColor;
-  }
 
   &[data-liquid-glass] {
     --sidebar-inset: 8px;
@@ -177,21 +163,21 @@
     padding-left: 12px;
   }
 
-  & [data-titlebar] button {
+  & :is([data-titlebar], [data-entry-toolbar]) button {
     min-width: var(--toolbar-item-size);
     height: var(--toolbar-item-size);
     border-radius: 6px;
   }
 
-  & [data-titlebar] button[data-hover="true"] {
+  & :is([data-titlebar], [data-entry-toolbar]) button[data-hover="true"] {
     background: var(--mac-fill);
   }
 
-  &[data-liquid-glass] [data-titlebar] button {
+  &[data-liquid-glass] :is([data-titlebar], [data-entry-toolbar]) button {
     border-radius: 999px;
   }
 
-  &[data-liquid-glass] [data-titlebar] button:not([data-hover="true"]) {
+  &[data-liquid-glass] :is([data-titlebar], [data-entry-toolbar]) button:not([data-hover="true"]) {
     background: var(--mac-fill-inactive);
   }
 
@@ -200,8 +186,40 @@
     background: none;
   }
 
-  &[data-window-inactive] [data-titlebar] button {
+  &[data-window-inactive] :is([data-titlebar], [data-entry-toolbar]) button {
     opacity: 0.5;
+  }
+
+  /*
+   * The actions of an article: a second row of the toolbar that stays above the text.
+   * It is as wide as the pane; the padding keeps it and the text in the content width.
+   */
+  & :has(> [data-entry-toolbar]) {
+    max-width: none;
+    padding: 0 0 16px;
+
+    & > * {
+      padding-inline: max(16px, calc(50% - var(--content-width) / 2 + 16px));
+    }
+  }
+
+  & [data-entry-toolbar] {
+    padding-block: 4px 8px;
+    background: hsl(var(--heroui-background));
+
+    & > div,
+    & > div > div {
+      gap: 8px;
+    }
+  }
+
+  /* The line of scrolled content moves below this row. */
+  & #mainDiv:has([data-entry-toolbar]) {
+    box-shadow: none;
+  }
+
+  & #mainDiv[data-scrolled] [data-entry-toolbar] {
+    box-shadow: 0 1px 0 var(--mac-separator);
   }
 
   /* ---------- Source list ---------- */
@@ -227,14 +245,13 @@
     padding: 0;
   }
 
-  /* rem keeps the text size setting working: 16px is the default root size. */
   & nav[data-nav-zone="sidebar"] a {
     box-sizing: border-box;
-    height: calc(32rem / 16);
+    height: 32px;
     padding: 0 8px;
     gap: 7px;
     border-radius: var(--sidebar-selection-radius);
-    font-size: calc(13rem / 16);
+    font-size: 13px;
     opacity: 1;
     cursor: default;
   }
@@ -251,10 +268,10 @@
   & nav[data-nav-zone="sidebar"] a[data-status="active"] {
     background: var(--mac-fill);
     color: hsl(var(--heroui-primary-600));
+  }
 
-    @media (prefers-color-scheme: dark) {
-      color: hsl(var(--heroui-primary-700));
-    }
+  & body[class*="-dark"] nav[data-nav-zone="sidebar"] a[data-status="active"] {
+    color: hsl(var(--heroui-primary-700));
   }
 
   &[data-window-inactive] nav[data-nav-zone="sidebar"] a[data-status="active"] {
@@ -276,7 +293,7 @@
   }
 
   & .sidebar-section h5 {
-    font-size: calc(11rem / 16);
+    font-size: 11px;
     letter-spacing: normal;
     text-transform: none;
     color: var(--mac-secondary-label);

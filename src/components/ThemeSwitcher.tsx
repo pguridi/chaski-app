@@ -2,6 +2,7 @@ import { Button } from "@heroui/react";
 import { RiCheckLine } from '@remixicon/react';
 import { useTranslation } from "react-i18next";
 import { useAppContext } from "../AppContext";
+import { SettingsRow } from "./SettingsRow";
 import SelectField from "./SelectField";
 
 const COLORS = ['orange', 'green', 'red', 'blue', 'purple', 'yellow'];
@@ -21,33 +22,38 @@ const ThemeSwitcher = () => {
 
   return (
     <div className="flex flex-col gap-4">
-      <SelectField
-        label={t("look.themeMode")}
-        variant="bordered"
-        color="primary"
-        className="max-w-xs"
-        options={MODES.map((mode) => ({ key: mode, label: t(`look.mode.${mode}`) }))}
-        value={themeMode}
-        onValueChange={(mode) => handleSetThemeMode(mode as typeof MODES[number])}
-      />
+      <SettingsRow label={t("look.themeMode")}>
+        <SelectField
+          label={t("look.themeMode")}
+          variant="bordered"
+          color="primary"
+          className="max-w-xs"
+          options={MODES.map((mode) => ({ key: mode, label: t(`look.mode.${mode}`) }))}
+          value={themeMode}
+          onValueChange={(mode) => handleSetThemeMode(mode as typeof MODES[number])}
+        />
+      </SettingsRow>
 
-      <div className="flex flex-wrap gap-2">
-        {COLORS.map((color) => (
-          <Button
-            key={color}
-            className={`${color}-${resolvedMode}`}
-            color="primary"
-            size="sm"
-            radius="full"
-            aria-label={color}
-            variant={themeColor === color ? 'solid' : 'flat'}
-            onPress={() => handleSetThemeColor(color)}
-            isIconOnly
-          >
-            {themeColor === color && <RiCheckLine size={16} />}
-          </Button>
-        ))}
-      </div>
+      <SettingsRow label={t("look.themeColor")}>
+        <div className="flex flex-wrap gap-2">
+          {COLORS.map((color) => (
+            <Button
+              key={color}
+              className={`${color}-${resolvedMode}`}
+              color="primary"
+              size="sm"
+              radius="full"
+              aria-label={color}
+              aria-pressed={themeColor === color}
+              variant={themeColor === color ? 'solid' : 'flat'}
+              onPress={() => handleSetThemeColor(color)}
+              isIconOnly
+            >
+              {themeColor === color && <RiCheckLine size={16} />}
+            </Button>
+          ))}
+        </div>
+      </SettingsRow>
     </div>
   );
 };

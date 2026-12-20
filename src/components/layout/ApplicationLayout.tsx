@@ -137,6 +137,8 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
     const body = document.body;
     body.classList.remove(...fonts.map((f) => f.key));
     body.classList.add(font);
+    // Each font class has a theme variable of the same name (main.css).
+    document.documentElement.style.setProperty('--article-font', `var(--${font})`);
   };
 
   const handleSetMarkAsReadOnHover = (mark_as_read_on_hover: boolean) => {
@@ -509,7 +511,11 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
 
   const getCurrentConfigFont = () => {
     let result = configurations.find((x) => x.name === "APP_FONT");
-    if (result) {
+    // Arial comes from the database. Its dates differ once someone has picked a font.
+    const isUntouched = result?.value === "font-arial" && result.updated_at === result.created_at;
+    if (isMacOS && isUntouched) {
+      handleSetCurrentFont("font-system");
+    } else if (result) {
       handleSetCurrentFont(result.value);
     } else {
       handleSetCurrentFont("font-arial");
@@ -681,6 +687,7 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
                 {isTauriApp && <WindowTitlebar />}
 
                 <div className="app-panes relative min-h-0 flex-1 flex gap-2">
+                  {/* Name what moves: with `transition-all`, WebKit can leave the links in the color of the previous theme. */}
                   {!sideBarOpen && !isMobile && (
                     <>
                       <div
@@ -691,7 +698,7 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
 
                       <div
                         data-sidebar="floating"
-                        className={`absolute left-0 top-0 bottom-0 z-50 h-full w-72 max-w-[85vw] shadow-xl transition-all duration-200 ease-out ${isSidebarHoverVisible
+                        className={`absolute left-0 top-0 bottom-0 z-50 h-full w-72 max-w-[85vw] shadow-xl transition-[translate,opacity] duration-200 ease-out ${isSidebarHoverVisible
                           ? "translate-x-0 opacity-100 pointer-events-auto"
                           : "-translate-x-full opacity-0 pointer-events-none"
                           }`}
@@ -706,7 +713,7 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
                   {sideBarOpen && !isMobile && (
                     <div
                       data-sidebar={isNarrowWindow ? "floating" : "docked"}
-                      className="relative h-full w-full md:w-3/5 lg:w-2/5 xl:w-1/5 transition-all duration-200 ease-out"
+                      className="relative h-full w-full md:w-3/5 lg:w-2/5 xl:w-1/5 transition-[width] duration-200 ease-out"
                     >
                       <SideBar />
                       {isMacOS && <SidebarResizer />}

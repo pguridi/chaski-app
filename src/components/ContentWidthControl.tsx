@@ -20,8 +20,8 @@ const ContentWidthControl: React.FC<ContentWidthControlProps> = ({ className }) 
   ];
 
   return (
-    <div className={`flex flex-col gap-1.5 ${className ?? ""}`}>
-      <span className="text-xs font-semibold uppercase text-foreground-500">
+    <div data-settings-row className={`flex flex-col gap-1.5 ${className ?? ""}`}>
+      <span data-settings-label className="text-xs font-semibold uppercase text-foreground-500">
         {t("look.contentWidth")}
       </span>
       <ButtonGroup fullWidth size="sm" variant="flat">
@@ -29,6 +29,7 @@ const ContentWidthControl: React.FC<ContentWidthControlProps> = ({ className }) 
           <Button
             key={w.key}
             color={contentWidth === w.key ? "primary" : "default"}
+            aria-pressed={contentWidth === w.key}
             onPress={() => handleSetContentWidth(w.key)}
           >
             {w.label}

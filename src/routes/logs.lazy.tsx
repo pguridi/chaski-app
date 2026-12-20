@@ -3,7 +3,8 @@ import SelectField from "../components/SelectField";
 import MainSectionLayout from "../components/layout/MainSectionLayout";
 import { invoke } from "@tauri-apps/api/core";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Button, Switch } from "@heroui/react";
+import { Button } from "@heroui/react";
+import Switch from "../components/Switch";
 import { RiRefreshLine } from "@remixicon/react";
 import { useTranslation } from 'react-i18next';
 
@@ -184,7 +185,7 @@ function LogsPage() {
         </div>
 
         {/* Log output */}
-        <div className="flex-1 overflow-auto rounded-xl bg-content1 border border-default-200 font-mono text-xs">
+        <div className="flex-1 overflow-auto rounded-xl bg-content1 border border-default-200 font-mono text-xs select-text">
           {error ? (
             <p className="p-4 text-red-500">{error}</p>
           ) : filteredLines.length === 0 && !loading ? (

@@ -1,0 +1,653 @@
+/*
+ * macOS look. Sizes and colors were measured on AppKit controls and follow the
+ * Human Interface Guidelines. One point is one CSS pixel.
+ *
+ * These rules are outside any cascade layer, so they win over the Tailwind and
+ * HeroUI classes. HeroUI has no class names of its own for buttons: they are
+ * matched by the minimum width of each button size (.min-w-16, 20 and 24).
+ */
+
+html[data-platform="macos"] {
+  /* The interface keeps its size; the text size setting is for the articles. */
+  font-size: 16px;
+
+  /* Text styles: subheadline, body, title 3, title 2 and title 1. */
+  --text-xs: 11px;
+  --text-xs--line-height: 14px;
+  --text-sm: 13px;
+  --text-sm--line-height: 16px;
+  --text-base: 13px;
+  --text-base--line-height: 16px;
+  --text-lg: 15px;
+  --text-lg--line-height: 20px;
+  --text-xl: 17px;
+  --text-xl--line-height: 22px;
+  --text-2xl: 17px;
+  --text-2xl--line-height: 22px;
+  --text-3xl: 22px;
+  --text-3xl--line-height: 26px;
+
+  body {
+    --heroui-font-size-tiny: 11px;
+    --heroui-line-height-tiny: 14px;
+    --heroui-font-size-small: 13px;
+    --heroui-line-height-small: 16px;
+    --heroui-font-size-medium: 13px;
+    --heroui-line-height-medium: 16px;
+    --heroui-font-size-large: 15px;
+    --heroui-line-height-large: 20px;
+    --heroui-radius-small: 6px;
+    --heroui-radius-medium: 6px;
+    --heroui-radius-large: 10px;
+    --heroui-hover-opacity: 1;
+
+    --mac-fill: rgb(0 0 0 / 0.08);
+    --mac-fill-inactive: rgb(0 0 0 / 0.05);
+    --mac-fill-pressed: rgb(0 0 0 / 0.16);
+    --mac-group: rgb(0 0 0 / 0.03);
+    --mac-separator: rgb(0 0 0 / 0.1);
+    --mac-secondary-label: rgb(0 0 0 / 0.55);
+    --mac-field: #fff;
+    --mac-panel: #fff;
+    --mac-knob: #fff;
+
+    font-family: var(--font-system);
+    font-size: 13px;
+    line-height: 16px;
+    letter-spacing: 0;
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* The neutral grays of dark windows (NSColor.textBackgroundColor is #1e1e1e). The theme color is only the accent. */
+  body[class*="-dark"] {
+    --heroui-background: 0 0% 11.76%;
+    --heroui-content1: 0 0% 15.69%;
+    --heroui-content2: 0 0% 19%;
+    --heroui-content3: 0 0% 25%;
+    --heroui-content4: 0 0% 33%;
+    --heroui-default-50: 0 0% 15.69%;
+    --heroui-default-100: 0 0% 19%;
+    --heroui-default-200: 0 0% 25%;
+    --heroui-default-300: 0 0% 33%;
+    --heroui-default: 0 0% 25%;
+
+    --mac-fill: rgb(255 255 255 / 0.1);
+    --mac-fill-inactive: rgb(255 255 255 / 0.06);
+    --mac-fill-pressed: rgb(255 255 255 / 0.18);
+    --mac-group: rgb(255 255 255 / 0.05);
+    --mac-separator: rgb(255 255 255 / 0.12);
+    --mac-secondary-label: rgb(255 255 255 / 0.6);
+    --mac-field: rgb(255 255 255 / 0.06);
+    --mac-panel: #282828;
+    --mac-knob: #e1e1e1;
+
+    --heroui-foreground-400: 0 0% 58%;
+    --heroui-foreground-500: 0 0% 64%;
+    --heroui-foreground-600: 0 0% 72%;
+
+    /* Accent text is one step lighter to read well on the gray. */
+    .text-primary {
+      color: hsl(var(--heroui-primary-600));
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    body {
+      --mac-separator: rgb(0 0 0 / 0.6);
+      --mac-secondary-label: rgb(0 0 0 / 0.85);
+    }
+
+    body[class*="-dark"] {
+      --mac-separator: rgb(255 255 255 / 0.6);
+      --mac-secondary-label: rgb(255 255 255 / 0.9);
+    }
+  }
+
+  /* White text on the accent color, except on yellow. */
+  [class*="-light"],
+  [class*="-dark"] {
+    --heroui-primary-foreground: 0 0% 100%;
+    --mac-accent: hsl(var(--heroui-primary));
+  }
+
+  /* One step darker, so that the white text reads well. */
+  [class*="-dark"] {
+    --mac-accent: hsl(var(--heroui-primary-400));
+  }
+
+  .yellow-light,
+  .yellow-dark {
+    --heroui-primary-foreground: 0 0% 0%;
+  }
+
+  /* ── Article text ── */
+
+  .article-text {
+    font-family: var(--article-font);
+    font-size: calc(var(--font-size-base) * 1.125);
+    line-height: 1.6;
+    letter-spacing: var(--letter-spacing);
+    cursor: auto;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  h1.article-text {
+    font-size: calc(var(--font-size-base) * 1.75);
+    line-height: 1.2;
+  }
+
+  [data-entry-source] {
+    padding-top: 12px;
+
+    + div {
+      padding-block: 8px 12px;
+    }
+  }
+
+  /* The summary above the line. It is empty in some feeds. */
+  div.article-text {
+    > p:first-child {
+      margin: 0;
+      padding: 8px 0 0;
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    > hr {
+      margin-block: 16px;
+    }
+  }
+
+  /* Section titles are in sentence case. */
+  .uppercase {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* ── Pointer ── */
+
+  a,
+  button,
+  label,
+  summary,
+  input,
+  [role],
+  [class*="cursor-"] {
+    cursor: default;
+  }
+
+  input:not([type="checkbox"], [type="range"]),
+  textarea {
+    cursor: text;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  .article-text a[href] {
+    cursor: pointer;
+  }
+
+  /* ── Keyboard focus ── */
+
+  [data-focus-visible="true"]:not([role="dialog"], input, textarea),
+  :is(a, button, input[type="checkbox"]):focus-visible,
+  [data-slot="input-wrapper"]:not(:has(> [data-slot="label"])):focus-within,
+  [data-slot="input-wrapper"] > [data-slot="inner-wrapper"]:focus-within {
+    outline: auto 3px -webkit-focus-ring-color;
+    outline-offset: 0;
+  }
+
+  /* ── Buttons ── */
+
+  :is(button, a):is(.min-w-16, .min-w-20, .min-w-24) {
+    height: 24px;
+    min-width: 0;
+    padding: 0 12px;
+    gap: 6px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 16px;
+
+    /* Only the main button has the accent color. The others have the neutral fill. */
+    &:is(.bg-default, .bg-default\/40, .bg-secondary\/20, .bg-warning\/20, .bg-danger\/20) {
+      background: var(--mac-fill);
+
+      &:not(.bg-danger\/20) {
+        color: inherit;
+      }
+
+      &[data-pressed="true"] {
+        background: var(--mac-fill-pressed);
+      }
+    }
+  }
+
+  button:is(.bg-primary, .bg-primary\/20, .bg-success\/20) {
+    background: var(--mac-accent);
+    color: hsl(var(--heroui-primary-foreground));
+
+    &[data-pressed="true"] {
+      filter: brightness(0.88);
+    }
+  }
+
+  /* A square button, such as + and − */
+  button.min-w-8.bg-default\/40 {
+    width: 24px;
+    min-width: 0;
+    height: 24px;
+  }
+
+  /* Segmented control */
+  [role="group"]:has(> button) {
+    border-radius: 6px;
+    background: var(--mac-fill);
+
+    > button {
+      flex: 1;
+      height: 24px;
+      border-radius: 6px;
+    }
+
+    > button.bg-default\/40 {
+      background: transparent;
+    }
+  }
+
+  /* ── Switches and checkboxes: drawn by the system through WebKit ── */
+
+  label > input[type="checkbox"] {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    opacity: 1;
+    font-size: 13px;
+    accent-color: var(--mac-accent);
+    appearance: auto;
+
+    + span {
+      display: none;
+    }
+
+    ~ span:last-child {
+      margin: 0 0 0 6px;
+    }
+  }
+
+  /* ── Sliders ── */
+
+  [data-slot="track"] {
+    height: 6px;
+    margin-block: 5px;
+    background-color: var(--mac-fill);
+  }
+
+  [data-slot="thumb"] {
+    width: 20px;
+    height: 16px;
+    border-radius: 8px;
+    background: var(--mac-knob);
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.2);
+
+    &::after {
+      display: none;
+    }
+  }
+
+  /* ── Text fields ── */
+
+  [data-slot="input-wrapper"] {
+    height: auto;
+    min-height: 24px;
+    padding: 0 7px;
+    border: 1px solid var(--mac-separator);
+    border-radius: 6px;
+    background: var(--mac-field);
+    box-shadow: none;
+
+    &::after {
+      display: none;
+    }
+
+    [data-slot="input"] {
+      font-size: 13px;
+      line-height: 16px;
+    }
+
+    [data-slot="inner-wrapper"] {
+      align-items: center;
+      height: auto;
+      min-height: 22px;
+      padding: 0;
+    }
+  }
+
+  /* Buttons inside a field, such as clear or show the list */
+  [data-slot="input-wrapper"] button {
+    width: 20px;
+    min-width: 0;
+    height: 20px;
+  }
+
+  /* A label inside the field moves above it. */
+  [data-slot="input-wrapper"]:has(> [data-slot="label"]) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+
+    > [data-slot="inner-wrapper"] {
+      min-height: 24px;
+      padding: 0 7px;
+      border: 1px solid var(--mac-separator);
+      border-radius: 6px;
+      background: var(--mac-field);
+    }
+
+    textarea {
+      padding-block: 4px;
+    }
+  }
+
+  /* Fields and pop-up buttons with their label above: line up the controls. */
+  .items-center:has(> * > span + select) {
+    align-items: flex-end;
+  }
+
+  :is([data-slot="base"], [data-slot="input-wrapper"]) > [data-slot="label"] {
+    position: static;
+    translate: none;
+    scale: none;
+    padding: 0;
+    color: inherit;
+    font-size: 13px;
+    line-height: 16px;
+  }
+
+  /* ── Sheets ── */
+
+  section[role="dialog"]:has(> :is(header, form > header, div)) {
+    border-radius: 16px;
+  }
+
+  section[role="dialog"][aria-modal="true"] {
+    background: var(--mac-panel);
+    box-shadow: 0 0 0 0.5px var(--mac-separator), 0 20px 60px rgb(0 0 0 / 0.3);
+
+    header {
+      padding: 20px 20px 8px;
+      font-size: 15px;
+      line-height: 20px;
+    }
+
+    header + div {
+      padding: 8px 20px;
+    }
+
+    footer {
+      padding: 12px 20px 20px;
+    }
+
+    /* Buttons of a sheet are push buttons; the one that cancels is neutral. */
+    footer button {
+      min-width: 72px;
+
+      &.bg-transparent {
+        background: var(--mac-fill);
+        color: inherit;
+      }
+    }
+
+    /* A sheet closes with its own buttons or Escape. */
+    &:has(footer) > button[aria-label="Close"] {
+      display: none;
+    }
+  }
+
+  /* ── Help tags that are not `title` attributes ── */
+
+  [role="tooltip"] [data-slot="content"] {
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: var(--mac-panel);
+    box-shadow: 0 0 0 0.5px var(--mac-separator), 0 2px 8px rgb(0 0 0 / 0.2);
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  /* ── Lists of entries ── */
+
+  /* The toolbar above already leaves room. */
+  #mainDiv .py-8:has(h1) {
+    padding-block: 8px 12px;
+
+    :has(> h1),
+    &:has(> h1) {
+      align-items: center;
+    }
+
+    h2 {
+      padding-bottom: 0;
+    }
+
+    button.min-w-10 {
+      width: 28px;
+      min-width: 0;
+      height: 28px;
+    }
+
+    h1 {
+      margin-block: auto;
+      padding-top: 0;
+      font-size: var(--text-3xl);
+      line-height: var(--text-3xl--line-height);
+    }
+  }
+
+  #mainDiv :has(> [data-entry-card="list"]) {
+    gap: 0;
+  }
+
+  [data-entry-card] {
+    h3 {
+      margin-bottom: 2px;
+      font-size: 13px;
+      line-height: 16px;
+    }
+
+    /* Source, date and the actions that appear on hover */
+    > div {
+      min-height: 24px;
+      margin: 0;
+      padding: 0;
+
+      a,
+      :is(span, p) {
+        padding: 0;
+        font-size: 11px;
+        line-height: 14px;
+      }
+
+      img {
+        width: 16px;
+        height: 16px;
+      }
+
+      button {
+        width: 24px;
+        min-width: 0;
+        height: 24px;
+
+        > svg {
+          width: 16px;
+          height: 16px;
+        }
+      }
+    }
+
+    > div:last-child {
+      min-height: 0;
+      margin-top: 4px;
+    }
+  }
+
+  [data-entry-card="list"] {
+    padding-block: 8px;
+    border-bottom: 1px solid var(--mac-separator);
+    border-radius: 0;
+  }
+
+  /* ── Settings: a grouped form ── */
+
+  [data-settings-header],
+  [data-settings-group] h3,
+  [data-settings-group] > .bg-divider,
+  section:has([data-settings-group]) > div > .bg-divider {
+    display: none;
+  }
+
+  section:has([data-settings-group]) {
+    max-width: 640px;
+    width: 100%;
+    margin-inline: auto;
+    padding: 20px 0 0;
+
+    &:last-child {
+      padding-bottom: 20px;
+    }
+
+    > div:has(> [data-settings-title]) {
+      padding: 0 10px 8px;
+    }
+  }
+
+  [data-settings-title] {
+    font-size: 13px;
+    line-height: 16px;
+  }
+
+  [data-settings-group] {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: none;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--mac-group);
+
+    /* The wrappers of the other platforms step aside, so that every row is in the group. */
+    div:has(> [data-settings-row]) {
+      display: contents;
+    }
+  }
+
+  [data-settings-group] [data-settings-row],
+  [data-settings-group] [data-settings-preview] {
+    max-width: none;
+    margin: -1px 10px 0;
+    padding: 8px 0;
+    border: 0;
+    border-top: 1px solid var(--mac-separator);
+    border-radius: 0;
+  }
+
+  [data-settings-group] [data-settings-row] {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 40px;
+
+    :is(p, div > span) {
+      font-weight: 400;
+    }
+
+    p + p,
+    &:is(p) {
+      color: var(--mac-secondary-label);
+    }
+  }
+
+  [data-settings-group] [data-settings-label] {
+    display: block;
+    flex-shrink: 0;
+    color: inherit;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 16px;
+    text-transform: none;
+
+    /* The label of the row replaces the one inside the control. */
+    ~ [data-slot="base"] [data-slot="label"],
+    ~ :has(> select) > span {
+      display: none;
+    }
+
+    ~ * {
+      width: auto;
+    }
+
+    ~ :is([data-slot="base"], [role="group"]) {
+      width: 220px;
+    }
+  }
+
+  /* Slider: value and track on one line */
+  [data-settings-group] [data-settings-row] > [role="group"][data-slot="base"] {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+
+    > [data-slot="labelWrapper"] {
+      width: 36px;
+      justify-content: flex-end;
+      font-variant-numeric: tabular-nums;
+    }
+
+    > [data-slot="track-wrapper"] {
+      flex: 1;
+    }
+  }
+
+  /* Theme colors, like the accent colors in System Settings */
+  [data-settings-group] [data-settings-row] button.rounded-full {
+    width: 16px;
+    min-width: 0;
+    height: 16px;
+
+    > svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
+}
+
+/*
+ * HeroUI marks some field classes as important. Among important rules the
+ * earlier layer wins, so these go in the layer before its utilities.
+ */
+@layer base {
+  html[data-platform="macos"] {
+    [data-slot="input-wrapper"] {
+      padding: 0 7px !important;
+      border-radius: 6px !important;
+    }
+
+    [data-slot="input-wrapper"]:has(> [data-slot="label"]) {
+      gap: 4px !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+    }
+  }
+}
