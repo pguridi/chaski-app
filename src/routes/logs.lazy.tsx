@@ -1,8 +1,9 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
+import SelectField from "../components/SelectField";
 import MainSectionLayout from "../components/layout/MainSectionLayout";
 import { invoke } from "@tauri-apps/api/core";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Button, Select, SelectItem } from "@heroui/react";
+import { Button } from "@heroui/react";
 import Switch from "../components/Switch";
 import { RiRefreshLine } from "@remixicon/react";
 import { useTranslation } from 'react-i18next';
@@ -161,17 +162,14 @@ function LogsPage() {
 
         {/* Filters */}
         <div className="flex flex-wrap gap-3 items-center">
-          <Select
+          <SelectField
             size="sm"
             className="w-44"
-            selectedKeys={[filterLevel]}
-            onChange={(e) => setFilterLevel(e.target.value as LogLevel)}
             aria-label="Filter by log level"
-          >
-            {levels.map((l) => (
-              <SelectItem key={l.key}>{l.label}</SelectItem>
-            ))}
-          </Select>
+            options={levels}
+            value={filterLevel}
+            onValueChange={(level) => setFilterLevel(level as LogLevel)}
+          />
 
           <input
             type="text"

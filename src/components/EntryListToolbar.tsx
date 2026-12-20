@@ -3,9 +3,6 @@ import {
   Button,
   ButtonGroup,
   Divider,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
   Checkbox,
 } from "@heroui/react";
 import Tooltip from "./Tooltip";
@@ -21,10 +18,16 @@ import {
 } from "@remixicon/react";
 import { useTranslation } from "react-i18next";
 import { useAppContext } from "../AppContext";
+import { useMenuCommand } from "../helpers/menuCommands";
+import { separator } from "../helpers/nativeMenu";
+import { useListMenuItems } from "../hooks/useListMenuItems";
+import MenuPopover from "./MenuPopover";
 
 export interface EntryListToolbarAction {
   key: string;
   label: string;
+  /** Label in the native menu of macOS. */
+  menuLabel: string;
   icon?: React.ReactNode;
   onPress: () => void;
   color?: "default" | "danger";
@@ -55,6 +58,8 @@ const EntryListToolbar: React.FC<EntryListToolbarProps> = ({
     handleSetShowHiddenEntries,
   } = useAppContext();
   const [isOpen, setIsOpen] = useState(false);
+  const listMenuItems = useListMenuItems();
+  useMenuCommand("reload", reloadLoading ? null : onReload);
 
   const layouts = [
     {
@@ -113,8 +118,16 @@ const EntryListToolbar: React.FC<EntryListToolbarProps> = ({
         </Button>
       </Tooltip>
 
-      <Popover placement="bottom-end" isOpen={isOpen} onOpenChange={setIsOpen}>
-        <PopoverTrigger>
+      <MenuPopover
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        contentClassName="p-3 items-stretch gap-3 w-72"
+        menuItems={() => [
+          ...listMenuItems,
+          ...(extraActions.length > 0 ? [separator] : []),
+          ...extraActions.map((action) => ({ text: action.menuLabel, action: action.onPress })),
+        ]}
+        trigger={
           <Button
             isIconOnly
             variant="light"
@@ -124,8 +137,8 @@ const EntryListToolbar: React.FC<EntryListToolbarProps> = ({
           >
             <RiSettings3Line className="w-5 h-5" />
           </Button>
-        </PopoverTrigger>
-        <PopoverContent className="p-3 items-stretch gap-3 w-72">
+        }
+      >
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold uppercase text-foreground-500">
               {t("layout")}
@@ -206,8 +219,7 @@ const EntryListToolbar: React.FC<EntryListToolbarProps> = ({
               </div>
             </>
           )}
-        </PopoverContent>
-      </Popover>
+      </MenuPopover>
     </div>
   );
 };

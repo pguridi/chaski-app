@@ -1,6 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import MainSectionLayout from "../components/layout/MainSectionLayout";
-import { Button, Select, SelectItem, Slider } from "@heroui/react";
+import { Button, Slider } from "@heroui/react";
 import { useAppContext } from "../AppContext";
 import {
   RiAddLine,
@@ -11,6 +11,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { SettingsRow, SwitchRow } from "../components/SettingsRow";
+import SelectField from "../components/SelectField";
 import ThemeSwitcher from "../components/ThemeSwitcher";
 import KeybindingsSettings from "../components/KeybindingsSettings";
 import { useKeybindings } from "../keyboard/KeyboardProvider";
@@ -123,20 +124,15 @@ export default function Configurations() {
               </h3>
               <div className="flex flex-col gap-4 max-w-xs">
                 <SettingsRow label={t("look.font")}>
-                  <Select
+                  <SelectField
                     aria-label={t("look.font")}
                     variant="bordered"
                     color="primary"
-                    onChange={(e) => handleSetCurrentFont(e.target.value)}
-                    selectedKeys={[currentFont]}
                     classNames={{ value: currentFont }}
-                  >
-                    {fonts.map((font) => (
-                      <SelectItem key={font.key} className={font.key}>
-                        {font.label}
-                      </SelectItem>
-                    ))}
-                  </Select>
+                    options={fonts.map((font) => ({ ...font, className: font.key }))}
+                    value={currentFont}
+                    onValueChange={handleSetCurrentFont}
+                  />
                 </SettingsRow>
 
                 {/* Font size */}
@@ -285,16 +281,14 @@ export default function Configurations() {
 
           <div data-settings-group className="max-w-xs">
             <SettingsRow label={t("language.title")}>
-              <Select
+              <SelectField
                 label={t("language.select")}
                 variant="bordered"
                 color="primary"
-                onChange={(e) => handleSetCurrentLanguage(e.target.value)}
-                defaultSelectedKeys={[currentLanguage]}
-              >
-                <SelectItem key="en">English</SelectItem>
-                <SelectItem key="es">Español</SelectItem>
-              </Select>
+                options={[{ key: "en", label: "English" }, { key: "es", label: "Español" }]}
+                value={currentLanguage}
+                onValueChange={handleSetCurrentLanguage}
+              />
             </SettingsRow>
           </div>
         </section>
