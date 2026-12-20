@@ -593,6 +593,7 @@ dependencies = [
  "dirs 6.0.0",
  "dotenvy",
  "env_logger",
+ "futures-util",
  "libsqlite3-sys",
  "log",
  "objc2",
