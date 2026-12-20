@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useTranslation } from 'react-i18next';
+import { useRouter } from "@tanstack/react-router";
 import i18n from "../../i18n";
 import { listen } from "@tauri-apps/api/event";
 import SideBar from "../SideBar";
@@ -25,6 +26,7 @@ import { useSwipeNavigation } from "../../hooks/useSwipeNavigation";
 import { fonts } from "../../helpers/fonts";
 import { isMacOS } from "../../helpers/platform";
 import { quitOnCloseRequest } from "../../helpers/closeBehavior";
+import { useEntries } from "../../IndexEntriesContext";
 
 interface ApplicationProps {
   children: React.ReactNode;
@@ -34,6 +36,7 @@ type ThemeMode = "system" | "light" | "dark";
 const DEFAULT_THEME_COLOR = "orange";
 
 const OPML_IMPORT_PROGRESS_EVENT = "opml://import-progress";
+const NOTIFICATION_OPEN_ROUTE_EVENT = "notification://open-route";
 
 interface OpmlImportProgressPayload {
   status?: "started" | "progress" | "finished" | "error";
@@ -65,6 +68,8 @@ const UpdaterBootstrap: React.FC<{ isMobilePlatform: boolean }> = ({ isMobilePla
 const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
   const { t } = useTranslation(['alerts', 'common']);
   useSwipeNavigation();
+  const router = useRouter();
+  const { dropCache } = useEntries();
   const [sideBarOpen, setSideBarOpen] = useState(true);
   const [isSidebarHoverVisible, setIsSidebarHoverVisible] = useState(false);
   const [entriesLayout, setEntriesLayout] = useState<string>("list");
@@ -365,6 +370,18 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
       unlisten.then((f) => f());
     };
   }, []);
+
+  useEffect(() => {
+    if (!isTauriApp) return;
+    const unlisten = listen<string>(NOTIFICATION_OPEN_ROUTE_EVENT, async (event) => {
+      await router.navigate({ to: event.payload });
+      // The cached list of the feed would not include its new entries.
+      if (event.payload.startsWith("/feeds/")) dropCache();
+    });
+    return () => {
+      unlisten.then((f) => f());
+    };
+  }, [isTauriApp, router]);
 
   useEffect(() => {
     if (!isTauriApp) {
