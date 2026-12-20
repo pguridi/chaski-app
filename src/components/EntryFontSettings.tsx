@@ -28,6 +28,7 @@ const EntryFontSettings: React.FC<EntryFontSettingsProps> = ({
     handleSetCurrentFontSize,
     currentFontSpace,
     handleSetCurrentFontSpace,
+    isMobile,
   } = useAppContext();
 
   const [spacing, setSpacing] = useState(currentFontSpace);
@@ -98,7 +99,8 @@ const EntryFontSettings: React.FC<EntryFontSettingsProps> = ({
           </Button>
         </div>
 
-        <ContentWidthControl />
+        {/* On mobile the content always uses the full screen width. */}
+        {!isMobile && <ContentWidthControl />}
 
         <Slider
           label={t("configurations:look.fontSpace")}

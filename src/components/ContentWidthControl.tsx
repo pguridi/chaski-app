@@ -1,6 +1,6 @@
 import { Button, ButtonGroup } from "@heroui/react";
 import { useTranslation } from "react-i18next";
-import { useAppContext } from "../AppContext";
+import { useSettings } from "../SettingsContext";
 
 interface ContentWidthControlProps {
   className?: string;
@@ -8,10 +8,7 @@ interface ContentWidthControlProps {
 
 const ContentWidthControl: React.FC<ContentWidthControlProps> = ({ className }) => {
   const { t } = useTranslation("configurations");
-  const { contentWidth, handleSetContentWidth, isMobile } = useAppContext();
-
-  // On mobile the content always uses the full screen width.
-  if (isMobile) return null;
+  const { contentWidth, handleSetContentWidth } = useSettings();
 
   const widths = [
     { key: 640, label: t("look.widthNarrow") },

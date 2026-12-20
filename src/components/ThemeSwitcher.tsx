@@ -1,7 +1,7 @@
 import { Button } from "@heroui/react";
 import { RiCheckLine } from '@remixicon/react';
 import { useTranslation } from "react-i18next";
-import { useAppContext } from "../AppContext";
+import { useSettings } from "../SettingsContext";
 import { SettingsRow } from "./SettingsRow";
 import SelectField from "./SelectField";
 
@@ -16,7 +16,7 @@ const ThemeSwitcher = () => {
     themeMode,
     handleSetThemeColor,
     handleSetThemeMode,
-  } = useAppContext();
+  } = useSettings();
 
   const resolvedMode = currentTheme.endsWith('-dark') ? 'dark' : 'light';
 

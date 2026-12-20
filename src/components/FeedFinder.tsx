@@ -8,6 +8,7 @@ import SelectField from "./SelectField";
 import { FeedInterface } from "../interfaces";
 import { useAppContext } from "../AppContext";
 import { getDiscoverConsent, setDiscoverConsent } from "../helpers/discoverConsent";
+import { onSettingsChanged } from "../helpers/settingsSync";
 import {
   fetchDiscoverFeeds,
   DiscoverFeed,
@@ -79,9 +80,12 @@ export default function FeedFinder() {
     getDiscoverConsent()
       .then(setConsent)
       .catch(() => setConsent("unset"));
+    return onSettingsChanged(({ discoverConsent }) => {
+      if (discoverConsent !== undefined) applyConsent(discoverConsent);
+    });
   }, []);
 
-  const saveConsent = async (value: boolean) => {
+  const applyConsent = (value: boolean) => {
     setConsent(value ? "granted" : "declined");
     if (!value) {
       setFeeds([]);
@@ -91,6 +95,10 @@ export default function FeedFinder() {
       setSelectedTags([]);
       setSelectedLanguage("");
     }
+  };
+
+  const saveConsent = async (value: boolean) => {
+    applyConsent(value);
     await setDiscoverConsent(value);
   };
 

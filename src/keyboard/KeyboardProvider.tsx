@@ -1,40 +1,12 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { useEffect } from "react";
 import { tinykeys } from "tinykeys";
 import { useRouter } from "@tanstack/react-router";
 import { useAppContext } from "../AppContext";
-import {
-  ACTION_IDS,
-  ActionId,
-  Bindings,
-  DEFAULT_BINDINGS,
-  loadBindings,
-  loadKeyboardEnabled,
-  saveBindings,
-  saveKeyboardEnabled,
-} from "./keybindings";
+import { ACTION_IDS, ActionId } from "./keybindings";
+import { KeybindingsProvider, useKeybindings } from "./KeybindingsProvider";
 import { focusZone, getActiveDialog, moveFocus, restoreFocus, scrollPage } from "./navigation";
 import { hideHints, showHints } from "./hints";
 import { closeWindow } from "../helpers/closeBehavior";
-
-interface KeyboardContextType {
-  /** Whether the user turned keyboard navigation on. Off by default. */
-  enabled: boolean;
-  setEnabled: (enabled: boolean) => void;
-  /** False on mobile platforms, where keyboard navigation is not offered at all. */
-  supported: boolean;
-  bindings: Bindings;
-  addBinding: (action: ActionId, key: string) => void;
-  removeBinding: (action: ActionId, key: string) => void;
-  resetBindings: () => void;
-}
-
-const KeyboardContext = createContext<KeyboardContextType | undefined>(undefined);
-
-export const useKeybindings = () => {
-  const context = useContext(KeyboardContext);
-  if (!context) throw new Error("useKeybindings must be used within a KeyboardProvider");
-  return context;
-};
 
 function isTextField(target: HTMLElement | null): boolean {
   if (!target) return false;
@@ -54,49 +26,15 @@ function shouldIgnore(event: KeyboardEvent): boolean {
 /** Actions that make sense inside an open dialog; the rest would act on the page behind it. */
 const DIALOG_ACTIONS: ActionId[] = ["nav.next", "nav.prev", "scroll.down", "scroll.up", "hints.show"];
 
-export const KeyboardProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { setSideBarOpen, isMobile } = useAppContext();
+/** Runs the shortcuts of the main window. */
+const KeyboardShortcuts: React.FC = () => {
+  const { setSideBarOpen } = useAppContext();
   const router = useRouter();
-  const [bindings, setBindings] = useState<Bindings>(DEFAULT_BINDINGS);
-  const [enabled, setEnabledState] = useState(false);
-  const [supported] = useState(() => !isMobile);
-
-  const active = supported && enabled;
-
-  useEffect(() => {
-    loadBindings().then(setBindings).catch(() => { });
-    loadKeyboardEnabled().then(setEnabledState).catch(() => { });
-  }, []);
-
-  const setEnabled = (next: boolean) => {
-    setEnabledState(next);
-    saveKeyboardEnabled(next);
-  };
+  const { active, bindings } = useKeybindings();
 
   useEffect(() => {
     if (!active) hideHints();
   }, [active]);
-
-  const update = (next: Bindings) => {
-    setBindings(next);
-    saveBindings(next);
-  };
-
-  const addBinding = (action: ActionId, key: string) => {
-    const next = { ...bindings };
-    // A key can only trigger one action: take it away from any other.
-    for (const id of ACTION_IDS) {
-      next[id] = next[id].filter((k) => k !== key);
-    }
-    next[action] = [...next[action], key];
-    update(next);
-  };
-
-  const removeBinding = (action: ActionId, key: string) => {
-    update({ ...bindings, [action]: bindings[action].filter((k) => k !== key) });
-  };
-
-  const resetBindings = () => update({ ...DEFAULT_BINDINGS });
 
   useEffect(() => {
     if (!active) return;
@@ -182,10 +120,12 @@ export const KeyboardProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   }, [active, router]);
 
-  const value = useMemo(
-    () => ({ enabled, setEnabled, supported, bindings, addBinding, removeBinding, resetBindings }),
-    [enabled, supported, bindings],
-  );
-
-  return <KeyboardContext.Provider value={value}>{children}</KeyboardContext.Provider>;
+  return null;
 };
+
+export const KeyboardProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <KeybindingsProvider>
+    <KeyboardShortcuts />
+    {children}
+  </KeybindingsProvider>
+);

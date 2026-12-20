@@ -1,12 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useTranslation } from 'react-i18next';
 import { useRouter } from "@tanstack/react-router";
-import i18n from "../../i18n";
 import { listen } from "@tauri-apps/api/event";
 import SideBar from "../SideBar";
 import { AppContext } from "../../AppContext";
-import { AccountInterface, ConfigurationInterface } from "../../interfaces";
+import { useSettings } from "../../SettingsContext";
+import { AccountInterface } from "../../interfaces";
 import { load } from '@tauri-apps/plugin-store';
 import FeedbackModal from "../FeedbackModal";
 import SidebarResizer from "../SidebarResizer";
@@ -15,27 +15,18 @@ import NativeMenus from "../NativeMenus";
 import WindowResizeHandles from "../WindowResizeHandles";
 import { indexAccounts } from "../../helpers/accountsData";
 import { useDisclosure } from "@heroui/react";
-import {
-  indexConfigurations,
-  updateConfiguration,
-} from "../../helpers/configurationsData";
 import { NotificationProvider } from "../../NotificationContext";
 import { Alert, Button } from "@heroui/react";
 import checkForUpdates from "../../helpers/updater";
 import { KeyboardProvider } from "../../keyboard/KeyboardProvider";
-import { type as osType } from "@tauri-apps/plugin-os";
 import { useSwipeNavigation } from "../../hooks/useSwipeNavigation";
-import { fonts } from "../../helpers/fonts";
-import { isMacOS } from "../../helpers/platform";
+import { isMacOS, isMobilePlatform } from "../../helpers/platform";
 import { quitOnCloseRequest } from "../../helpers/closeBehavior";
 import { useEntries } from "../../IndexEntriesContext";
 
 interface ApplicationProps {
   children: React.ReactNode;
 }
-
-type ThemeMode = "system" | "light" | "dark";
-const DEFAULT_THEME_COLOR = "orange";
 
 const OPML_IMPORT_PROGRESS_EVENT = "opml://import-progress";
 const NOTIFICATION_OPEN_ROUTE_EVENT = "notification://open-route";
@@ -50,7 +41,7 @@ interface OpmlImportProgressPayload {
   currentUrl?: string | null;
 }
 
-const UpdaterBootstrap: React.FC<{ isMobilePlatform: boolean }> = ({ isMobilePlatform }) => {
+const UpdaterBootstrap: React.FC = () => {
   useEffect(() => {
     if (isMobilePlatform) return;
     checkForUpdates();
@@ -62,7 +53,7 @@ const UpdaterBootstrap: React.FC<{ isMobilePlatform: boolean }> = ({ isMobilePla
     return () => {
       unlisten.then((f) => f());
     };
-  }, [isMobilePlatform]);
+  }, []);
 
   return null;
 };
@@ -79,29 +70,14 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
   const [entriesOrder, setEntriesOrder] = useState<"desc" | "asc">("desc");
   const [showReadEntries, setShowReadEntries] = useState<boolean>(true);
   const [showHiddenEntries, setShowHiddenEntries] = useState<boolean>(false);
-  const [themeColor, setThemeColor] = useState<string>(DEFAULT_THEME_COLOR);
-  const [themeMode, setThemeMode] = useState<ThemeMode>("system");
-  const [systemDark, setSystemDark] = useState<boolean>(
-    () => window.matchMedia('(prefers-color-scheme: dark)').matches,
-  );
-  const appliedThemeRef = useRef<string | null>(null);
-  const resolvedMode = themeMode === "system" ? (systemDark ? "dark" : "light") : themeMode;
-  const currentTheme = `${themeColor}-${resolvedMode}`;
+  const settings = useSettings();
+  const { contentWidth } = settings;
   const [isMobile, setIsMobile] = useState(false);
-  const [configurations, setConfigurations] = useState<
-    ConfigurationInterface[]
-  >([]);
   const [accounts, setAccounts] = useState<
     AccountInterface[]>([]);
   const [currentAccount, setCurrentAccount] = useState<AccountInterface | null>(null);
   const [persistedCurrentAccountId, setPersistedCurrentAccountId] = useState<number | null>(null);
   const [persistedAccountIdLoaded, setPersistedAccountIdLoaded] = useState<boolean>(false);
-  const [currentFont, setCurrentFont] = useState<string>("font-opensans");
-  const [currentFontSize, setCurrentFontSize] = useState<number>(16);
-  const [currentFontSpace, setCurrentFontSpace] = useState<number>(0);
-  const [contentWidth, setContentWidth] = useState<number>(768);
-  const [currentMarkAsReadOnHover, setCurrentMarkAsReadOnHover] = useState<boolean>(false);
-  const [currentLanguage, setCurrentLanguage] = useState<string>("en");
   const [showFeedbackAlert, setShowFeedbackAlert] = useState<boolean>(false);
   const [showOpmlImportAlert, setShowOpmlImportAlert] = useState<boolean>(false);
   const [isOpmlImportRunning, setIsOpmlImportRunning] = useState<boolean>(false);
@@ -120,69 +96,6 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
   });
   const feedbackModalState = useDisclosure();
   const isTauriApp = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
-
-  const handleSetCurrentFont = (font: string) => {
-    if (font === "") {
-      return;
-    }
-
-    let configuration = configurations.find((x) => x.name === "APP_FONT");
-    if (configuration && configuration.value !== font) {
-      configuration.value = font;
-      updateConfiguration(configuration);
-    }
-
-    setCurrentFont(font);
-
-    const body = document.body;
-    body.classList.remove(...fonts.map((f) => f.key));
-    body.classList.add(font);
-    // Each font class has a theme variable of the same name (main.css).
-    document.documentElement.style.setProperty('--article-font', `var(--${font})`);
-  };
-
-  const handleSetMarkAsReadOnHover = (mark_as_read_on_hover: boolean) => {
-    let configuration = configurations.find((x) => x.name === "MARK_AS_READ_ON_HOVER");
-    if (configuration && configuration.value !== mark_as_read_on_hover.toString()) {
-      configuration.value = mark_as_read_on_hover.toString();
-      updateConfiguration(configuration);
-    }
-
-    setCurrentMarkAsReadOnHover(mark_as_read_on_hover);
-  };
-
-  const handleSetCurrentFontSize = (font_size: number) => {
-    let configuration = configurations.find((x) => x.name === "APP_FONT_SIZE");
-    if (configuration && configuration.value !== font_size.toString()) {
-      configuration.value = font_size.toString();
-      updateConfiguration(configuration);
-    }
-
-    setCurrentFontSize(font_size);
-    const root = document.documentElement;
-    root.style.setProperty('--font-size-base', font_size.toString() + "px");
-  };
-
-  const handleSetCurrentFontSpace = (font_space: number) => {
-    let configuration = configurations.find((x) => x.name === "APP_FONT_SPACE");
-    if (configuration && configuration.value !== font_space.toString()) {
-      configuration.value = font_space.toString();
-      updateConfiguration(configuration);
-    }
-
-    setCurrentFontSpace(font_space);
-    const root = document.documentElement;
-    root.style.setProperty('--letter-spacing', font_space.toString() + "em");
-  };
-
-  const isMobilePlatform: boolean = (() => {
-    try {
-      const os = osType();
-      return os === "android" || os === "ios";
-    } catch {
-      return false;
-    }
-  })();
 
   // Desktop window that is neither maximized nor fullscreen: draw a margin + shadow
   // so the frameless transparent window stays visible over similar backgrounds.
@@ -216,7 +129,7 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
       cancelled = true;
       unlisten?.();
     };
-  }, [isTauriApp, isMobilePlatform]);
+  }, [isTauriApp]);
 
   const isMobileViewPort = () => {
     return window.innerWidth < 768
@@ -226,35 +139,12 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
     setIsMobile(isMobilePlatform && isMobileViewPort());
   }
 
-  const handleSetCurrentLanguage = async (lang: string) => {
-    const store = await load('settings.json', { autoSave: true });
-    await store.set('app-language', { value: lang });
-    i18n.changeLanguage(lang);
-    setCurrentLanguage(lang);
-  };
-
-  const applyContentWidth = (width: number) => {
-    setContentWidth(width);
-  };
-
   useEffect(() => {
     document.documentElement.style.setProperty(
       '--content-width',
       isMobile ? "100%" : contentWidth.toString() + "px"
     );
   }, [contentWidth, isMobile]);
-
-  const handleSetContentWidth = async (width: number) => {
-    applyContentWidth(width);
-    const store = await load('settings.json', { autoSave: true });
-    await store.set('content-width', { value: width });
-  };
-
-  const getPersistedContentWidth = async () => {
-    const store = await load('settings.json', { autoSave: true });
-    const stored = await store.get<{ value: number }>('content-width');
-    applyContentWidth(stored?.value ?? 768);
-  };
 
   const handleSetEntriesLayout = async (layout: string) => {
     const store = await load('settings.json', { autoSave: true });
@@ -304,33 +194,13 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
     setShowHiddenEntries(stored?.value ?? false);
   };
 
-  const getCurrentConfigLanguage = async () => {
-    const store = await load('settings.json', { autoSave: true });
-    const persisted = await store.get<{ value: string }>('app-language');
-    const lang = persisted?.value ?? navigator.language.split('-')[0];
-    const supported = ['en', 'es'];
-    return supported.includes(lang) ? lang : 'en';
-  };
-
-  const setCurrentConfigurations = async () => {
-    let results = await indexConfigurations();
-    setConfigurations(results);
-  };
-
   useEffect(() => {
-    setCurrentConfigurations();
     getCurrentAccounts();
     getPersistedCurrentAccountId();
     getPersistedEntriesLayout();
-    getPersistedContentWidth();
     getPersistedEntriesOrder();
     getPersistedShowReadEntries();
     getPersistedShowHiddenEntries();
-    getCurrentConfigLanguage().then((lang) => {
-      i18n.changeLanguage(lang);
-      setCurrentLanguage(lang);
-    });
-
     updateIsMobileStatus()
     setSideBarOpen(!isMobileViewPort());
 
@@ -344,23 +214,6 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
       clearTimeout(feedbackTimer);
     };
   }, []);
-
-  useEffect(() => {
-    getCurrentConfigTheme();
-    getCurrentConfigFont();
-    getCurrentConfigFontSize();
-    getCurrentConfigFontSpace();
-    getCurrentConfigMarkAsReadOnHover();
-  }, [configurations]);
-
-  // Native dialogs use the window appearance, not the CSS theme.
-  useEffect(() => {
-    if (!isTauriApp || isMobilePlatform) return;
-    // null follows the system; a fixed value would also change prefers-color-scheme.
-    getCurrentWindow()
-      .setTheme(themeMode === "system" ? null : themeMode)
-      .catch(console.error);
-  }, [themeMode, isTauriApp, isMobilePlatform]);
 
   useEffect(() => {
     if (sideBarOpen) {
@@ -482,64 +335,6 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
     setPersistedAccountIdLoaded(true);
   };
 
-  const getCurrentConfigMarkAsReadOnHover = () => {
-    let result = configurations.find((x) => x.name === "MARK_AS_READ_ON_HOVER");
-    if (result) {
-      handleSetMarkAsReadOnHover(result.value === "true");
-    } else {
-      handleSetMarkAsReadOnHover(false);
-    }
-  };
-
-  const getCurrentConfigFontSpace = () => {
-    let result = configurations.find((x) => x.name === "APP_FONT_SPACE");
-    if (result) {
-      handleSetCurrentFontSpace(Number(result.value));
-    } else {
-      handleSetCurrentFontSpace(0);
-    }
-  };
-
-  const getCurrentConfigFontSize = () => {
-    let result = configurations.find((x) => x.name === "APP_FONT_SIZE");
-    if (result) {
-      handleSetCurrentFontSize(Number(result.value));
-    } else {
-      handleSetCurrentFontSize(16);
-    }
-  };
-
-  const getCurrentConfigFont = () => {
-    let result = configurations.find((x) => x.name === "APP_FONT");
-    // Arial comes from the database. Its dates differ once someone has picked a font.
-    const isUntouched = result?.value === "font-arial" && result.updated_at === result.created_at;
-    if (isMacOS && isUntouched) {
-      handleSetCurrentFont("font-system");
-    } else if (result) {
-      handleSetCurrentFont(result.value);
-    } else {
-      handleSetCurrentFont("font-arial");
-    }
-  };
-
-  const getCurrentConfigTheme = async () => {
-    const store = await load('settings.json', { autoSave: false });
-    const color = await store.get<{ value: string }>('theme-color');
-    const mode = await store.get<{ value: ThemeMode }>('theme-mode');
-
-    if (color && mode) {
-      setThemeColor(color.value);
-      setThemeMode(mode.value);
-      return;
-    }
-
-    // Migrate legacy `theme` value (e.g. "blue-dark") or fall back to defaults.
-    const legacy = await store.get<{ value: string }>('theme');
-    const match = legacy?.value?.match(/^(\w+)-(light|dark)$/);
-    setThemeColor(match ? match[1] : DEFAULT_THEME_COLOR);
-    setThemeMode(match ? (match[2] as ThemeMode) : "system");
-  };
-
   useEffect(() => {
     if (!persistedAccountIdLoaded) {
       return;
@@ -580,66 +375,10 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
     persistCurrentAccount();
   }, [currentAccount, persistedAccountIdLoaded]);
 
-  const handleSetThemeColor = async (color: string) => {
-    setThemeColor(color);
-    const store = await load('settings.json', { autoSave: true });
-    await store.set('theme-color', { value: color });
-    await store.set('theme-mode', { value: themeMode });
-  };
-
-  const handleSetThemeMode = async (mode: ThemeMode) => {
-    setThemeMode(mode);
-    const store = await load('settings.json', { autoSave: true });
-    await store.set('theme-mode', { value: mode });
-    await store.set('theme-color', { value: themeColor });
-  };
-
-  // Track OS color scheme changes (works in desktop webviews and Android WebView).
-  useEffect(() => {
-    const query = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
-    setSystemDark(query.matches);
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-  }, []);
-
-  useEffect(() => {
-    setThemeClasses(currentTheme);
-  }, [currentTheme]);
-
-  // Converts a HeroUI HSL CSS variable value like "0 0% 100%" to "#rrggbb"
-  const hslCssVarToHex = (hsl: string): string => {
-    const [h, s, l] = hsl.split(' ').map(parseFloat);
-    const sRatio = s / 100;
-    const lRatio = l / 100;
-    const k = (n: number) => (n + h / 30) % 12;
-    const a = sRatio * Math.min(lRatio, 1 - lRatio);
-    const f = (n: number) => lRatio - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
-    const toHex = (x: number) => Math.round(x * 255).toString(16).padStart(2, '0');
-    return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
-  };
-
-  const setThemeClasses = (newTheme: string) => {
-    if (appliedThemeRef.current) {
-      document.body.classList.remove(appliedThemeRef.current);
-    }
-    document.body.classList.add(newTheme);
-    appliedThemeRef.current = newTheme;
-
-    const androidBridge = (window as any).AndroidThemeBridge;
-    if (androidBridge) {
-      const isDark = newTheme.endsWith('-dark');
-      // Read the background color HeroUI already injected as a CSS variable
-      // and convert to hex so Android Color.parseColor() can handle it
-      const hsl = getComputedStyle(document.body).getPropertyValue('--heroui-background').trim();
-      const bgColor = hsl ? hslCssVarToHex(hsl) : (isDark ? '#000000' : '#ffffff');
-      androidBridge.setTheme(isDark, bgColor);
-    }
-  };
-
   return (
     <AppContext.Provider
       value={{
+        ...settings,
         sideBarOpen,
         setSideBarOpen,
         entriesLayout,
@@ -650,27 +389,8 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
         handleSetShowReadEntries,
         showHiddenEntries,
         handleSetShowHiddenEntries,
-        currentTheme,
-        themeColor,
-        themeMode,
-        handleSetThemeColor,
-        handleSetThemeMode,
         isMobile,
         isMobilePlatform,
-        configurations,
-        setConfigurations,
-        currentFont,
-        handleSetCurrentFont,
-        currentFontSize,
-        handleSetCurrentFontSize,
-        currentFontSpace,
-        handleSetCurrentFontSpace,
-        contentWidth,
-        handleSetContentWidth,
-        currentMarkAsReadOnHover,
-        handleSetMarkAsReadOnHover,
-        currentLanguage,
-        handleSetCurrentLanguage,
         setAccounts,
         accounts,
         currentAccount,
@@ -679,7 +399,7 @@ const ApplicationLayout: React.FC<ApplicationProps> = ({ children }) => {
     >
       <NotificationProvider>
         <KeyboardProvider>
-          <UpdaterBootstrap isMobilePlatform={isMobilePlatform} />
+          <UpdaterBootstrap />
           {isMacOS && <NativeMenus />}
             <div className={`relative h-dvh ${isFloatingWindow ? "p-3" : ""}`}>
                 {isTauriApp && !isMacOS && <WindowResizeHandles />}

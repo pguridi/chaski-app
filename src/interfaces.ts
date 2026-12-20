@@ -1,3 +1,5 @@
+import type { SettingsContextInterface } from "./SettingsContext";
+
 export interface ApiResponse<T> {
   success: boolean;
   message: string;
@@ -78,7 +80,7 @@ export interface AccountInterface {
   created_at: Date;
 }
 
-export interface AppContextInterface {
+export interface AppContextInterface extends SettingsContextInterface {
   sideBarOpen: boolean;
   setSideBarOpen: React.Dispatch<React.SetStateAction<boolean>>;
   entriesLayout: string;
@@ -89,29 +91,8 @@ export interface AppContextInterface {
   handleSetShowReadEntries: (show: boolean) => void;
   showHiddenEntries: boolean;
   handleSetShowHiddenEntries: (show: boolean) => void;
-  currentTheme: string;
-  themeColor: string;
-  themeMode: "system" | "light" | "dark";
-  handleSetThemeColor: (color: string) => void;
-  handleSetThemeMode: (mode: "system" | "light" | "dark") => void;
-  currentFont: string;
-  handleSetCurrentFont: (font: string) => void;
-  currentFontSize: number;
-  handleSetCurrentFontSize: (font_size: number) => void;
-  currentFontSpace: number;
-  handleSetCurrentFontSpace: (font_size: number) => void;
-  contentWidth: number;
-  handleSetContentWidth: (width: number) => void;
   isMobile: boolean;
   isMobilePlatform: boolean;
-  handleSetMarkAsReadOnHover: (mark_as_read_on_hover: boolean) => void;
-  currentMarkAsReadOnHover: boolean;
-  currentLanguage: string;
-  handleSetCurrentLanguage: (lang: string) => void;
-  setConfigurations: React.Dispatch<
-    React.SetStateAction<ConfigurationInterface[]>
-  >;
-  configurations: ConfigurationInterface[];
   setAccounts: React.Dispatch<
     React.SetStateAction<AccountInterface[]>
   >;

@@ -1,4 +1,5 @@
 import { load } from "@tauri-apps/plugin-store";
+import { announceSettings } from "./settingsSync";
 
 const KEY = "discover-service-consent";
 
@@ -12,6 +13,7 @@ export async function getDiscoverConsent(): Promise<DiscoverConsent> {
 }
 
 export async function setDiscoverConsent(value: boolean) {
+  announceSettings({ discoverConsent: value });
   const store = await load("settings.json", { autoSave: true });
   await store.set(KEY, { value });
 }

@@ -1,13 +1,17 @@
 import { platform, version } from "@tauri-apps/plugin-os";
 
-/** macOS draws its own window frame and controls (see tauri.macos.conf.json). */
-export const isMacOS: boolean = (() => {
+const currentPlatform = (() => {
   try {
-    return platform() === "macos";
+    return platform();
   } catch {
-    return false;
+    return null;
   }
 })();
+
+/** macOS draws its own window frame and controls (see tauri.macos.conf.json). */
+export const isMacOS = currentPlatform === "macos";
+
+export const isMobilePlatform = currentPlatform === "android" || currentPlatform === "ios";
 
 // The one switch for macOS-only styles.
 if (isMacOS) {

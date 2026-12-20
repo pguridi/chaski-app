@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button, Chip } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import { SwitchRow } from "./SettingsRow";
-import { useKeybindings } from "../keyboard/KeyboardProvider";
+import { useKeybindings } from "../keyboard/KeybindingsProvider";
 import { ACTION_IDS, ActionId, eventToBinding, formatKey } from "../keyboard/keybindings";
 
 export default function KeybindingsSettings() {
