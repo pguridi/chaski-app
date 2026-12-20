@@ -23,6 +23,8 @@ const VOID_TAGS = new Set(["img", "source"]);
 
 export const Route = createFileRoute("/entries/$entryId")({
   component: Entry,
+  // A download that ends after moving to another entry must not change that one
+  remountDeps: ({ params }) => params,
   errorComponent: ({ error }) => (
     <MainSectionLayout>
       <ErrorMessage error={error} />
@@ -36,6 +38,8 @@ function Entry() {
   const [entry, setEntry] = useState<EntryInterface>();
   const [isLoadingEntry, setIsLoadingEntry] = useState(true);
   const [isScrapingEntry, setIsScrapingEntry] = useState(false);
+  const [scrapeFailed, setScrapeFailed] = useState(false);
+  const [pendingEntry, setPendingEntry] = useState<EntryInterface>();
   const { currentTheme, isMobile } = useAppContext();
   const buttonSize = isMobile ? "md" : "sm";
   const iconSize = isMobile ? 22 : 18;
@@ -52,6 +56,9 @@ function Entry() {
 
         setEntry(entry);
         updateEntryAsRead(entry);
+        if (entry.feed?.fetch_full_content && !entry.full_content_at) {
+          fetchFullEntry(entry, true);
+        }
       } finally {
         setIsLoadingEntry(false);
       }
@@ -60,17 +67,25 @@ function Entry() {
     loadEntry();
   }, [entryId]);
 
-  const handleScrapeEntry = async () => {
-    if (!entry?.id) return;
+  const fetchFullEntry = async (current: EntryInterface, automatic = false) => {
     setIsScrapingEntry(true);
-    try {
-      const scraped = await scrapeEntry(entry.id);
-      if (scraped) {
-        setEntry(scraped);
-      }
-    } finally {
-      setIsScrapingEntry(false);
+    setScrapeFailed(false);
+    const scraped = await scrapeEntry(current.id!);
+    setIsScrapingEntry(false);
+
+    const isReading = (document.getElementById("mainDiv")?.scrollTop ?? 0) > 0;
+    if (!scraped) {
+      setScrapeFailed(true);
+    } else if (automatic && current.content && isReading) {
+      // Replacing the text now would move it under the reader
+      setPendingEntry(scraped);
+    } else {
+      setEntry(scraped);
     }
+  };
+
+  const handleScrapeEntry = () => {
+    if (entry) fetchFullEntry(entry);
   };
 
   const { history } = useRouter();
@@ -245,6 +260,19 @@ function Entry() {
                   {parse(entry.content || "", parseOptions)}
                 </ErrorBoundary>
               </div>
+              {pendingEntry && !entry.full_content_at && (
+                <Button variant="flat" size="sm" className="self-center my-6" onPress={() => setEntry(pendingEntry)}>
+                  {t('showFullContent')}
+                </Button>
+              )}
+              {scrapeFailed && (
+                <p className="py-6 text-sm text-center text-foreground-500">
+                  {t('fullContentFailed')}{" "}
+                  <button className="underline cursor-pointer" onClick={() => openUrl(sanitizeUrl(entry.link)).catch(console.error)}>
+                    {t('openWebsite')}
+                  </button>
+                </p>
+              )}
               <div
                 className="flex md:hidden items-center justify-center gap-2 text-sm overflow-hidden"
                 style={{ height: pull.up, transition: pull.up ? "none" : "height 0.2s" }}
