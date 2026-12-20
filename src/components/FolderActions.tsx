@@ -11,6 +11,8 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { renameFolder, deleteFolder } from "../helpers/foldersData";
 import { useNotification } from "../NotificationContext";
+import { confirmDelete } from "../helpers/dialogs";
+import { isMacOS } from "../helpers/platform";
 
 
 interface FolderActionsProps {
@@ -34,7 +36,7 @@ const FolderActions: React.FC<FolderActionsProps> = ({
   onRenamed,
   onDeleted,
 }) => {
-  const { t } = useTranslation(['accounts', 'common']);
+  const { t } = useTranslation(['accounts', 'common', 'menu']);
   const { addNotification } = useNotification();
   const [newName, setNewName] = useState<string>(folder);
 
@@ -75,6 +77,16 @@ const FolderActions: React.FC<FolderActionsProps> = ({
     }
   }
 
+  useEffect(() => {
+    if (!isMacOS || !deleteOpen) return;
+    confirmDelete(t('menu:confirm.deleteFolder', { name: folder }), t('menu:confirm.deleteFolderInfo')).then(
+      (confirmed) => {
+        onDeleteOpenChange(false);
+        if (confirmed) handleDeleteFolder();
+      },
+    );
+  }, [deleteOpen]);
+
   return (
     <>
       <Modal isOpen={renameOpen} onOpenChange={onRenameOpenChange}>
@@ -98,7 +110,7 @@ const FolderActions: React.FC<FolderActionsProps> = ({
         </ModalContent>
       </Modal>
 
-      <Modal isOpen={deleteOpen} onOpenChange={onDeleteOpenChange}>
+      <Modal isOpen={deleteOpen && !isMacOS} onOpenChange={onDeleteOpenChange}>
         <ModalContent>
           {(onClose) => (
             <>

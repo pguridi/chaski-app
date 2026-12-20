@@ -1,13 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "@tanstack/react-router";
 import { useDisclosure } from "@heroui/react";
 import { RiDeleteBinLine, RiEditLine, RiFilterLine } from "@remixicon/react";
 import { FeedInterface } from "../interfaces";
 import FeedSiteEditModal from "./FeedSiteEditModal";
 import FeedSiteFiltersModal from "./FeedSiteFiltersModal";
 import EntryListToolbar from "./EntryListToolbar";
-import { destroyFeed } from "../helpers/feedsData";
-import { useNotification } from "../NotificationContext";
+import { useDeleteFeed } from "../hooks/useDeleteFeed";
 import { useAppContext } from "../AppContext";
 
 interface FeedPageActionsProps {
@@ -25,29 +23,12 @@ const FeedPageActions: React.FC<FeedPageActionsProps> = ({
   onRefresh,
   refreshLoading,
 }) => {
-  const { t } = useTranslation(["feeds", "entries"]);
-  const navigate = useNavigate();
-  const { addNotification } = useNotification();
+  const { t } = useTranslation(["entries", "menu"]);
+  const deleteFeed = useDeleteFeed();
   const { currentAccount } = useAppContext();
   const filtersSupported = currentAccount?.kind !== "greaderapi";
   const editModal = useDisclosure();
   const filtersModal = useDisclosure();
-
-  const handleDeleteFeed = async () => {
-    try {
-      const response = await destroyFeed(feed);
-      if (response.success) {
-        addNotification(t("feeds:feedDeleted"), response.message, "success");
-        navigate({ to: "/" });
-      } else {
-        addNotification(t("feeds:failedToDelete"), response.message, "danger");
-      }
-    } catch (error) {
-      console.error(error);
-      const errorMessage = error instanceof Error ? error.message : t("feeds:failedToDelete");
-      addNotification(t("feeds:error"), errorMessage, "danger");
-    }
-  };
 
   return (
     <>
@@ -56,11 +37,11 @@ const FeedPageActions: React.FC<FeedPageActionsProps> = ({
         reloadLoading={refreshLoading}
         onMarkAllAsRead={onMarkAsRead}
         extraActions={[
-          { key: "edit", label: t("entries:editFeed"), icon: <RiEditLine className="w-4 h-4" />, onPress: editModal.onOpen },
+          { key: "edit", label: t("entries:editFeed"), menuLabel: t("menu:editFeed"), icon: <RiEditLine className="w-4 h-4" />, onPress: editModal.onOpen },
           ...(filtersSupported
-            ? [{ key: "filters", label: t("entries:feedFilters"), icon: <RiFilterLine className="w-4 h-4" />, onPress: filtersModal.onOpen }]
+            ? [{ key: "filters", label: t("entries:feedFilters"), menuLabel: t("menu:feedFilters"), icon: <RiFilterLine className="w-4 h-4" />, onPress: filtersModal.onOpen }]
             : []),
-          { key: "delete", label: t("entries:removeFeed"), icon: <RiDeleteBinLine className="w-4 h-4" />, color: "danger", onPress: handleDeleteFeed },
+          { key: "delete", label: t("entries:removeFeed"), menuLabel: t("menu:deleteFeed"), icon: <RiDeleteBinLine className="w-4 h-4" />, color: "danger", onPress: () => deleteFeed(feed) },
         ]}
       />
       <FeedSiteEditModal

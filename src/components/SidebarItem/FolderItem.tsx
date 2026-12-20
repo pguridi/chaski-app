@@ -6,8 +6,9 @@ import { Button } from '@heroui/react';
 import { RiArrowRightSLine, RiArrowDownSLine } from "@remixicon/react";
 import { useAppContext } from '../../AppContext';
 import { useShowUnreadCount } from '../../helpers/unreadIndicator';
+import { SidebarMenus } from '../../hooks/useSidebarMenus';
 
-interface FolderItemProps {
+interface FolderItemProps extends SidebarMenus {
   account: AccountInterface;
   folderName: string;
   feeds: FeedInterface[];
@@ -15,7 +16,7 @@ interface FolderItemProps {
   setIsOpen: (folder: string, status: boolean) => void;
 }
 
-const FolderItem: React.FC<FolderItemProps> = ({ account, folderName, feeds, isOpen, setIsOpen }) => {
+const FolderItem: React.FC<FolderItemProps> = ({ account, folderName, feeds, isOpen, setIsOpen, openFeedMenu, openFolderMenu }) => {
   const folder = folderName;
   const showCount = useShowUnreadCount();
   const folderUnread = feeds.reduce((sum, feed) => sum + (feed.unread_count || 0), 0);
@@ -69,6 +70,7 @@ const FolderItem: React.FC<FolderItemProps> = ({ account, folderName, feeds, isO
           className={`w-full h-full justify-between flex flex-row items-center hover:bg-default/40 rounded-md px-2 ${rowPy} ${textSize}`}
           activeProps={{ className: "bg-default/40" }}
           onClick={handleLinkClick}
+          onContextMenu={openFolderMenu && ((event) => openFolderMenu(event, folder))}
         >
           <span>{folder}</span>
           {folderUnread > 0 && renderUnread(folderUnread)}
@@ -85,6 +87,7 @@ const FolderItem: React.FC<FolderItemProps> = ({ account, folderName, feeds, isO
             className={`w-full h-full flex flex-row items-center opacity-80 hover:bg-default/40 rounded-md px-2 justify-between ${rowPy}`}
             activeProps={{ className: "bg-default/40" }}
             onClick={handleLinkClick}
+            onContextMenu={openFeedMenu && ((event) => openFeedMenu(event, feed))}
           >
             <div className="flex flex-row gap-2 items-center">
               <img

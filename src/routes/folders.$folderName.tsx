@@ -20,6 +20,7 @@ export const Route = createFileRoute('/folders/$folderName')({
 
 export default function Folder() {
   const { t } = useTranslation('entries')
+  const { t: tMenu } = useTranslation('menu')
   const { addNotification } = useNotification()
   const { showReadEntries, showHiddenEntries, entriesOrder } = useAppContext()
   const navigate = useNavigate()
@@ -120,8 +121,8 @@ export default function Folder() {
               onReload={handleReloadButton}
               onMarkAllAsRead={handleUpdateEntriesAsRead}
               extraActions={[
-                { key: 'edit', label: t('editFolder'), icon: <RiEditLine className="w-4 h-4" />, onPress: () => setRenameOpen(true) },
-                { key: 'delete', label: t('removeFolder'), icon: <RiDeleteBinLine className="w-4 h-4" />, color: 'danger', onPress: () => setDeleteOpen(true) },
+                { key: 'edit', label: t('editFolder'), menuLabel: tMenu('renameFolder'), icon: <RiEditLine className="w-4 h-4" />, onPress: () => setRenameOpen(true) },
+                { key: 'delete', label: t('removeFolder'), menuLabel: tMenu('deleteFolder'), icon: <RiDeleteBinLine className="w-4 h-4" />, color: 'danger', onPress: () => setDeleteOpen(true) },
               ]}
             />
             <FolderActions

@@ -17,16 +17,16 @@ import {
   Button,
   useDisclosure,
   Input,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
 } from "@heroui/react";
 import { useState } from "react";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { useNotification } from "../NotificationContext";
 import { useAppContext } from "../AppContext";
 import { useTranslation } from "react-i18next";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { sanitizeUrl } from "../helpers/sanitizeUrl";
+import { separator } from "../helpers/nativeMenu";
+import MenuPopover from "./MenuPopover";
 
 interface EntryShareProps {
   entry: EntryInterface;
@@ -41,7 +41,7 @@ const EntryShare: React.FC<EntryShareProps> = ({
   buttonSize = "sm",
   iconSize = 18,
 }) => {
-  const { t } = useTranslation(["share", "common"]);
+  const { t } = useTranslation(["share", "common", "menu"]);
   const { addNotification } = useNotification();
   const { isMobilePlatform } = useAppContext();
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -101,8 +101,17 @@ const EntryShare: React.FC<EntryShareProps> = ({
 
   return (
     <>
-      <Popover placement="bottom-end" isOpen={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
-        <PopoverTrigger>
+      <MenuPopover
+        isOpen={isPopoverOpen}
+        onOpenChange={setIsPopoverOpen}
+        contentClassName="p-2 items-stretch gap-1 w-56"
+        menuItems={() => [
+          { text: t("menu:copyLink"), action: () => void copyLinkToClipboard() },
+          separator,
+          { text: "Mastodon…", action: onOpen },
+          ...socialLinks.map((s) => ({ text: s.label, action: () => void openUrl(s.href).catch(console.error) })),
+        ]}
+        trigger={
           <Button
             color="default"
             variant="light"
@@ -114,8 +123,8 @@ const EntryShare: React.FC<EntryShareProps> = ({
           >
             <RiShareLine size={iconSize} />
           </Button>
-        </PopoverTrigger>
-        <PopoverContent className="p-2 items-stretch gap-1 w-56">
+        }
+      >
           <Button
             size="sm"
             variant="light"
@@ -159,8 +168,7 @@ const EntryShare: React.FC<EntryShareProps> = ({
           >
             {t("share:copyToClipboard")}
           </Button>
-        </PopoverContent>
-      </Popover>
+      </MenuPopover>
 
       <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
         <ModalContent>

@@ -6,9 +6,6 @@ import {
   ModalContent,
   ModalFooter,
   ModalHeader,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
   Tooltip,
   useDisclosure,
 } from "@heroui/react";
@@ -30,6 +27,10 @@ import { useNotification } from "../NotificationContext";
 
 import { closeWindow } from "../helpers/closeBehavior";
 import { isMacOS } from "../helpers/platform";
+import { confirmDelete } from "../helpers/dialogs";
+import { useMenuCommand } from "../helpers/menuCommands";
+import { NativeMenuItem, separator } from "../helpers/nativeMenu";
+import MenuPopover from "./MenuPopover";
 
 const appWindow = getCurrentWindow();
 
@@ -39,7 +40,7 @@ const WindowTitlebar: React.FC = () => {
   const editAccountModal = useDisclosure();
   const [accountToDelete, setAccountToDelete] = useState<AccountInterface | null>(null);
   const [accountToEdit, setAccountToEdit] = useState<AccountInterface | null>(null);
-  const { t } = useTranslation(["titlebar", "common"]);
+  const { t } = useTranslation(["titlebar", "common", "menu"]);
   const { addNotification } = useNotification();
   const { dropCache } = useEntries();
   const navigate = useNavigate();
@@ -66,6 +67,8 @@ const WindowTitlebar: React.FC = () => {
       unlisten.then((f) => f());
     };
   }, []);
+
+  useMenuCommand("addAccount", newAccountModal.onOpen);
 
   const openEditModal = (account: AccountInterface) => {
     setAccountToEdit(account);
@@ -101,18 +104,22 @@ const WindowTitlebar: React.FC = () => {
     deleteModal.onOpen();
   };
 
+  const removeAccount = async (accountId: number) => {
+    await deleteAccount(accountId);
+
+    setAccounts((prevAccounts) => prevAccounts.filter((account) => account.id !== accountId));
+
+    if (currentAccount?.id === accountId) {
+      setCurrentAccount(null);
+    }
+  };
+
   const handleDeleteAccount = async () => {
     if (!accountToDelete?.id) {
       return;
     }
 
-    await deleteAccount(accountToDelete.id);
-
-    setAccounts((prevAccounts) => prevAccounts.filter((account) => account.id !== accountToDelete.id));
-
-    if (currentAccount?.id === accountToDelete.id) {
-      setCurrentAccount(null);
-    }
+    await removeAccount(accountToDelete.id);
 
     deleteModal.onClose();
     setAccountToDelete(null);
@@ -134,6 +141,31 @@ const WindowTitlebar: React.FC = () => {
     await navigate({ to: '/' });
     dropCache();
   }
+
+  const accountMenuItems = (): NativeMenuItem[] => [
+    ...accounts.map((account) => ({
+      text: account.name,
+      checked: account.id === currentAccount?.id,
+      action: () => void handleSelectAccount(account),
+    })),
+    ...(accounts.length > 0 ? [separator] : []),
+    { text: t("menu:addAccount"), action: newAccountModal.onOpen },
+    ...(currentAccount?.kind === "greaderapi"
+      ? [{ text: t("menu:editCredentials"), action: () => openEditModal(currentAccount) }]
+      : []),
+    ...(currentAccount
+      ? [{
+        text: t("menu:deleteAccount"),
+        action: async () => {
+          const confirmed = await confirmDelete(
+            t("menu:confirm.deleteAccount", { name: currentAccount.name }),
+            t("titlebar:thisActionCannotBeUndone"),
+          );
+          if (confirmed) await removeAccount(currentAccount.id!);
+        },
+      }]
+      : []),
+  ];
 
   return (
     <div
@@ -177,8 +209,9 @@ const WindowTitlebar: React.FC = () => {
         </Tooltip>
 
 
-        <Popover placement="bottom-end">
-          <PopoverTrigger>
+        <MenuPopover
+          menuItems={accountMenuItems}
+          trigger={
             <Button
               variant="light"
               size={isMobile ? "md" : "sm"}
@@ -192,8 +225,8 @@ const WindowTitlebar: React.FC = () => {
                 </Tooltip>
               )}
             </Button>
-          </PopoverTrigger>
-          <PopoverContent>
+          }
+        >
             <div className="w-64 py-2">
               <div className="px-2 pb-2 border-b border-default-200">
                 <Button size="sm" variant="flat" color="primary" className="w-full" onPress={newAccountModal.onOpen}>
@@ -257,8 +290,7 @@ const WindowTitlebar: React.FC = () => {
                 )}
               </div>
             </div>
-          </PopoverContent>
-        </Popover>
+        </MenuPopover>
       </div>
 
       {!isMobile && !isMacOS && (

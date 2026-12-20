@@ -3,6 +3,7 @@ import { listen } from '@tauri-apps/api/event';
 import { AccountInterface, FeedInterface } from '../../interfaces';
 import FolderItem from './FolderItem';
 import { indexFeeds } from '../../helpers/feedsData';
+import { useSidebarMenus } from '../../hooks/useSidebarMenus';
 
 
 const SIDEBAR_UPDATED_EVENT = 'sidebar://updated';
@@ -26,6 +27,7 @@ const AccountItemContent: React.FC<{ account: AccountInterface; foldSignal?: { o
   const [groupedFeeds, setGroupedFeeds] = useState<Record<string, FeedInterface[]>>({});
   const [loading, setLoading] = useState<boolean>(true);
   const [folderStatus, setFolderStatus] = useState<Map<string, boolean>>(new Map());
+  const { forms, ...menus } = useSidebarMenus(account);
 
   const fetchFeeds = useCallback(async () => {
     if (!account.id) {
@@ -102,13 +104,14 @@ const AccountItemContent: React.FC<{ account: AccountInterface; foldSignal?: { o
         Object.entries(groupedFeeds)
           .sort(([a], [b]) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true }))
           .map(([folder, feeds]) => (
-            <FolderItem key={folder} account={account} folderName={folder} feeds={feeds} isOpen={folderStatus.get(folder) ?? false} setIsOpen={setIsOpen} />
+            <FolderItem key={folder} account={account} folderName={folder} feeds={feeds} isOpen={folderStatus.get(folder) ?? false} setIsOpen={setIsOpen} {...menus} />
           ))
       ) : (
         <div>
           <p>Account kind is not supported for displaying feeds.</p>
         </div>
       )}
+      {forms}
     </div>
   );
 };
