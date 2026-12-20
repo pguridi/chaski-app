@@ -15,6 +15,7 @@ import enSearch from './locales/en/search.json';
 import enShare from './locales/en/share.json';
 import enDiscover from './locales/en/discover.json';
 import enLogs from './locales/en/logs.json';
+import enMenu from './locales/en/menu.json';
 
 import esCommon from './locales/es/common.json';
 import esSidebar from './locales/es/sidebar.json';
@@ -30,6 +31,7 @@ import esSearch from './locales/es/search.json';
 import esShare from './locales/es/share.json';
 import esDiscover from './locales/es/discover.json';
 import esLogs from './locales/es/logs.json';
+import esMenu from './locales/es/menu.json';
 
 i18n.use(initReactI18next).init({
   resources: {
@@ -48,6 +50,7 @@ i18n.use(initReactI18next).init({
       share: enShare,
       discover: enDiscover,
       logs: enLogs,
+      menu: enMenu,
     },
     es: {
       common: esCommon,
@@ -64,6 +67,7 @@ i18n.use(initReactI18next).init({
       share: esShare,
       discover: esDiscover,
       logs: esLogs,
+      menu: esMenu,
     },
   },
   lng: 'en',

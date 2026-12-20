@@ -14,6 +14,7 @@ import type enSearch from './locales/en/search.json';
 import type enShare from './locales/en/share.json';
 import type enDiscover from './locales/en/discover.json';
 import type enLogs from './locales/en/logs.json';
+import type enMenu from './locales/en/menu.json';
 
 declare module 'i18next' {
   interface CustomTypeOptions {
@@ -33,6 +34,7 @@ declare module 'i18next' {
       share: typeof enShare;
       discover: typeof enDiscover;
       logs: typeof enLogs;
+      menu: typeof enMenu;
     };
   }
 }
