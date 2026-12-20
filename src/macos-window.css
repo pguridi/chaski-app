@@ -229,10 +229,9 @@
     padding: 0 10px 10px;
     border: 0;
     background: none;
-    cursor: default;
   }
 
-  & nav[data-nav-zone="sidebar"] :is(div, nav) {
+  & nav[data-nav-zone="sidebar"] div {
     gap: 0;
   }
 
@@ -251,9 +250,7 @@
     padding: 0 8px;
     gap: 7px;
     border-radius: var(--sidebar-selection-radius);
-    font-size: 13px;
     opacity: 1;
-    cursor: default;
   }
 
   & nav[data-nav-zone="sidebar"] a:focus-visible {
@@ -293,9 +290,6 @@
   }
 
   & .sidebar-section h5 {
-    font-size: 11px;
-    letter-spacing: normal;
-    text-transform: none;
     color: var(--mac-secondary-label);
   }
 
@@ -336,10 +330,6 @@
   & .folder-feeds a > div {
     min-width: 0;
     gap: 7px;
-  }
-
-  & .folder-feeds a p {
-    font-size: inherit;
   }
 
   & .folder-header a > span:first-child,

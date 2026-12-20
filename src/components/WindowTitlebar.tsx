@@ -30,6 +30,7 @@ import { isMacOS } from "../helpers/platform";
 import { confirmDelete } from "../helpers/dialogs";
 import { useMenuCommand } from "../helpers/menuCommands";
 import { NativeMenuItem, separator } from "../helpers/nativeMenu";
+import { useIsFullscreen } from "../hooks/useIsFullscreen";
 import MenuPopover from "./MenuPopover";
 
 const appWindow = getCurrentWindow();
@@ -56,15 +57,13 @@ const WindowTitlebar: React.FC = () => {
   } = useAppContext();
 
   // The traffic lights are hidden in full screen, so the toolbar doesn't need to leave room for them.
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const isFullscreen = useIsFullscreen();
 
   useEffect(() => {
     if (!isMacOS) return;
-    const sync = () => appWindow.isFullscreen().then(setIsFullscreen);
-    sync();
-    const unlisten = [appWindow.onResized(sync), quitOnCloseRequest()];
+    const unlisten = quitOnCloseRequest();
     return () => {
-      unlisten.forEach((u) => u.then((f) => f()));
+      unlisten.then((f) => f());
     };
   }, []);
 
