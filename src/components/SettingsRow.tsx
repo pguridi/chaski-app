@@ -1,5 +1,6 @@
 import { useId } from "react";
-import { Switch, SwitchProps } from "@heroui/react";
+import { SwitchProps } from "@heroui/react";
+import Switch from "./Switch";
 
 interface SwitchRowProps extends Omit<SwitchProps, "children"> {
   label: string;

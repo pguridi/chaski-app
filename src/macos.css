@@ -138,4 +138,297 @@ html[data-platform="macos"] {
   .article-text a[href] {
     cursor: pointer;
   }
+
+  /* ── Keyboard focus ── */
+
+  [data-focus-visible="true"]:not([role="dialog"], input, textarea),
+  :is(a, button, input[type="checkbox"]):focus-visible,
+  [data-slot="input-wrapper"]:not(:has(> [data-slot="label"])):focus-within,
+  [data-slot="input-wrapper"] > [data-slot="inner-wrapper"]:focus-within {
+    outline: auto 3px -webkit-focus-ring-color;
+    outline-offset: 0;
+  }
+
+  /* ── Buttons ── */
+
+  :is(button, a):is(.min-w-16, .min-w-20, .min-w-24) {
+    height: 24px;
+    min-width: 0;
+    padding: 0 12px;
+    gap: 6px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 16px;
+
+    /* Only the main button has the accent color. The others have the neutral fill. */
+    &:is(.bg-default, .bg-default\/40, .bg-secondary\/20, .bg-warning\/20, .bg-danger\/20) {
+      background: var(--mac-fill);
+
+      &:not(.bg-danger\/20) {
+        color: inherit;
+      }
+
+      &[data-pressed="true"] {
+        background: var(--mac-fill-pressed);
+      }
+    }
+  }
+
+  button:is(.bg-primary, .bg-primary\/20, .bg-success\/20) {
+    background: hsl(var(--heroui-primary));
+    color: hsl(var(--heroui-primary-foreground));
+
+    &[data-pressed="true"] {
+      filter: brightness(0.88);
+    }
+  }
+
+  /* A square button, such as + and − */
+  button.min-w-8.bg-default\/40 {
+    width: 24px;
+    min-width: 0;
+    height: 24px;
+  }
+
+  /* Segmented control */
+  [role="group"]:has(> button) {
+    border-radius: 6px;
+    background: var(--mac-fill);
+
+    > button {
+      flex: 1;
+      height: 24px;
+      border-radius: 6px;
+    }
+
+    > button.bg-default\/40 {
+      background: transparent;
+    }
+  }
+
+  /* Pop-up button */
+  button[data-slot="trigger"]:has(> [data-slot="innerWrapper"]) {
+    height: 24px;
+    min-height: 24px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--mac-fill);
+    box-shadow: none;
+
+    &::after {
+      display: none;
+    }
+
+    [data-slot="innerWrapper"] {
+      height: auto;
+      padding: 0;
+    }
+
+    [data-slot="value"] {
+      font-size: 13px;
+      line-height: 16px;
+    }
+
+    [data-slot="selectorIcon"] {
+      color: inherit;
+    }
+  }
+
+  /* The label inside a pop-up button is its placeholder. */
+  [data-slot="base"][data-has-value="true"],
+  [data-slot="base"][data-filled="true"] {
+    button[data-slot="trigger"] > [data-slot="label"] {
+      display: none;
+    }
+  }
+
+  /* ── Switches and checkboxes: drawn by the system through WebKit ── */
+
+  label > input[type="checkbox"] {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    opacity: 1;
+    font-size: 13px;
+    accent-color: hsl(var(--heroui-primary));
+    appearance: auto;
+
+    + span {
+      display: none;
+    }
+
+    ~ span:last-child {
+      margin: 0 0 0 6px;
+    }
+  }
+
+  /* ── Sliders ── */
+
+  [data-slot="track"] {
+    height: 6px;
+    margin-block: 5px;
+    background-color: var(--mac-fill);
+  }
+
+  [data-slot="thumb"] {
+    width: 20px;
+    height: 16px;
+    border-radius: 8px;
+    background: var(--mac-knob);
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.2);
+
+    &::after {
+      display: none;
+    }
+  }
+
+  /* ── Text fields ── */
+
+  [data-slot="input-wrapper"] {
+    height: auto;
+    min-height: 24px;
+    padding: 0 7px;
+    border: 1px solid var(--mac-separator);
+    border-radius: 6px;
+    background: var(--mac-field);
+    box-shadow: none;
+
+    &::after {
+      display: none;
+    }
+
+    [data-slot="input"] {
+      font-size: 13px;
+      line-height: 16px;
+    }
+
+    [data-slot="inner-wrapper"] {
+      align-items: center;
+      height: auto;
+      min-height: 22px;
+      padding: 0;
+    }
+  }
+
+  /* Buttons inside a field, such as clear or show the list */
+  [data-slot="input-wrapper"] button {
+    width: 20px;
+    min-width: 0;
+    height: 20px;
+  }
+
+  /* A label inside the field moves above it. */
+  [data-slot="input-wrapper"]:has(> [data-slot="label"]) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+
+    > [data-slot="inner-wrapper"] {
+      min-height: 24px;
+      padding: 0 7px;
+      border: 1px solid var(--mac-separator);
+      border-radius: 6px;
+      background: var(--mac-field);
+    }
+
+    textarea {
+      padding-block: 4px;
+    }
+  }
+
+  /* A field with its label above, next to pop-up buttons: line up the controls. */
+  .items-center:has(> [data-slot="base"] button[data-slot="trigger"]) {
+    align-items: flex-end;
+  }
+
+  :is([data-slot="base"], [data-slot="input-wrapper"]) > [data-slot="label"] {
+    position: static;
+    translate: none;
+    scale: none;
+    padding: 0;
+    color: inherit;
+    font-size: 13px;
+    line-height: 16px;
+  }
+
+  /* ── Sheets ── */
+
+  section[role="dialog"]:has(> :is(header, form > header, div)) {
+    border-radius: 16px;
+  }
+
+  section[role="dialog"][aria-modal="true"] {
+    background: var(--mac-panel);
+    box-shadow: 0 0 0 0.5px var(--mac-separator), 0 20px 60px rgb(0 0 0 / 0.3);
+
+    header {
+      padding: 20px 20px 8px;
+      font-size: 15px;
+      line-height: 20px;
+    }
+
+    header + div {
+      padding: 8px 20px;
+    }
+
+    footer {
+      padding: 12px 20px 20px;
+    }
+
+    /* Buttons of a sheet are push buttons; the one that cancels is neutral. */
+    footer button {
+      min-width: 72px;
+
+      &.bg-transparent {
+        background: var(--mac-fill);
+        color: inherit;
+      }
+    }
+
+    /* A sheet closes with its own buttons or Escape. */
+    &:has(footer) > button[aria-label="Close"] {
+      display: none;
+    }
+  }
+
+  /* ── Help tags that are not `title` attributes ── */
+
+  [role="tooltip"] [data-slot="content"] {
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: var(--mac-panel);
+    box-shadow: 0 0 0 0.5px var(--mac-separator), 0 2px 8px rgb(0 0 0 / 0.2);
+    font-size: 11px;
+    line-height: 14px;
+  }
+}
+
+/*
+ * HeroUI marks some field classes as important. Among important rules the
+ * earlier layer wins, so these go in the layer before its utilities.
+ */
+@layer base {
+  html[data-platform="macos"] {
+    [data-slot="input-wrapper"] {
+      padding: 0 7px !important;
+      border-radius: 6px !important;
+    }
+
+    [data-slot="input-wrapper"]:has(> [data-slot="label"]) {
+      gap: 4px !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+    }
+
+    button[data-slot="trigger"]:has(> [data-slot="innerWrapper"]) {
+      border-radius: 6px !important;
+    }
+  }
 }

@@ -2,7 +2,8 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import MainSectionLayout from "../components/layout/MainSectionLayout";
 import { invoke } from "@tauri-apps/api/core";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Button, Select, SelectItem, Switch } from "@heroui/react";
+import { Button, Select, SelectItem } from "@heroui/react";
+import Switch from "../components/Switch";
 import { RiRefreshLine } from "@remixicon/react";
 import { useTranslation } from 'react-i18next';
 
