@@ -105,6 +105,14 @@ html[data-platform="macos"] {
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+    }
+  }
+
   /* White text on the accent color, except on yellow. */
   [class*="-light"],
   [class*="-dark"] {
