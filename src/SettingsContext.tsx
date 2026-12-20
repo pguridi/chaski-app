@@ -6,6 +6,7 @@ import { ConfigurationInterface } from "./interfaces";
 import { indexConfigurations, updateConfiguration } from "./helpers/configurationsData";
 import { isMacOS, isMobilePlatform } from "./helpers/platform";
 import { announceSettings, onSettingsChanged } from "./helpers/settingsSync";
+import { AUTOMATIC, DEFAULT_SYSTEM_SETTINGS, isLanguage } from "./helpers/systemSettings";
 
 export type ThemeMode = "system" | "light" | "dark";
 
@@ -43,7 +44,7 @@ const DEFAULTS: Settings = {
   currentFontSpace: 0,
   currentMarkAsReadOnHover: false,
   contentWidth: 768,
-  currentLanguage: "en",
+  currentLanguage: AUTOMATIC,
 };
 
 /** Where each setting is stored: a row of the configurations table, or a key of settings.json. */
@@ -101,10 +102,9 @@ async function readStore(): Promise<Partial<Settings>> {
   const store = await load("settings.json", { autoSave: true });
   const read = async <T,>(key: string) => (await store.get<{ value: T }>(key))?.value;
 
-  const language = (await read<string>("app-language")) ?? navigator.language.split("-")[0];
   const settings: Partial<Settings> = {
     contentWidth: (await read<number>("content-width")) ?? DEFAULTS.contentWidth,
-    currentLanguage: ["en", "es"].includes(language) ? language : "en",
+    currentLanguage: (await read<string>("app-language")) ?? DEFAULTS.currentLanguage,
   };
 
   const themeColor = await read<string>("theme-color");
@@ -158,6 +158,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const { themeColor, themeMode, currentFont, currentFontSize, currentFontSpace, currentLanguage } = settings;
   const resolvedMode = themeMode === "system" ? (systemDark ? "dark" : "light") : themeMode;
   const currentTheme = `${themeColor}-${resolvedMode}`;
+  const language = isLanguage(currentLanguage) ? currentLanguage : DEFAULT_SYSTEM_SETTINGS.language;
 
   const apply = (changed: Partial<Settings>) => setSettings((current) => ({ ...current, ...changed }));
 
@@ -210,8 +211,8 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [currentFontSize, currentFontSpace]);
 
   useEffect(() => {
-    i18n.changeLanguage(currentLanguage);
-  }, [currentLanguage]);
+    i18n.changeLanguage(language);
+  }, [language]);
 
   return (
     <SettingsContext.Provider

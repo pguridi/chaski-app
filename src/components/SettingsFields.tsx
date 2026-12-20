@@ -8,6 +8,7 @@ import { useSettings } from "../SettingsContext";
 import { SettingsRow, SwitchRow } from "./SettingsRow";
 import SelectField from "./SelectField";
 import { fonts } from "../helpers/fonts";
+import { AUTOMATIC } from "../helpers/systemSettings";
 import { getCloseToTray, setCloseToTray } from "../helpers/closeBehavior";
 import { getStartMinimized, setStartMinimized } from "../helpers/startMinimized";
 import { getDiscoverConsent, setDiscoverConsent } from "../helpers/discoverConsent";
@@ -244,7 +245,11 @@ export function LanguageSetting() {
         label={t("language.select")}
         variant="bordered"
         color="primary"
-        options={[{ key: "en", label: "English" }, { key: "es", label: "Español" }]}
+        options={[
+          { key: AUTOMATIC, label: t("look.automatic") },
+          { key: "en", label: "English" },
+          { key: "es", label: "Español" },
+        ]}
         value={currentLanguage}
         onValueChange={handleSetCurrentLanguage}
       />

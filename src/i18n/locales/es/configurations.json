@@ -13,6 +13,7 @@
   "look": {
     "title": "Apariencia",
     "theme": "Tema",
+    "automatic": "Automático",
     "themeMode": "Apariencia",
     "mode": {
       "system": "Seguir el sistema",

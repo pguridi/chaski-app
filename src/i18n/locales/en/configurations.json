@@ -13,6 +13,7 @@
   "look": {
     "title": "Look And Feel",
     "theme": "Theme",
+    "automatic": "Auto",
     "themeMode": "Appearance",
     "mode": {
       "system": "Follow system",
