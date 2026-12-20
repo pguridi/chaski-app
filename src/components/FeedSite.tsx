@@ -4,11 +4,11 @@ import {
   CardHeader,
   CardBody,
   CardFooter,
-  Tooltip,
   Chip,
   Button,
   useDisclosure,
 } from "@heroui/react";
+import Tooltip from "./Tooltip";
 import { useTranslation } from "react-i18next";
 import { sanitizeUrl } from "../helpers/sanitizeUrl";
 import { FeedInterface } from "../interfaces.ts";
@@ -115,17 +115,17 @@ const FeedSite: React.FC<FeedSiteProps> = ({ feed }) => {
         </div>
         <div className="flex gap-1 shrink-0">
           {currentFeed.kind === "rss" ? (
-            <div className="w-5">
-              <Tooltip content="RSS">
+            <Tooltip content="RSS">
+              <div role="img" className="w-5">
                 <RSSSvg />
-              </Tooltip>
-            </div>
+              </div>
+            </Tooltip>
           ) : (
-            <div className="w-5">
-              <Tooltip content="Atom">
+            <Tooltip content="Atom">
+              <div role="img" className="w-5">
                 <AtomSvg />
-              </Tooltip>
-            </div>
+              </div>
+            </Tooltip>
           )}
         </div>
       </CardFooter>
