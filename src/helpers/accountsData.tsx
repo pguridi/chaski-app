@@ -37,18 +37,6 @@ export const fullSync = async (accountId: number): Promise<void> => {
   }
 };
 
-const parseCredentials = (credentials: string | object) => {
-  if (typeof credentials === 'string') {
-    try {
-      return JSON.parse(credentials)
-    } catch (error) {
-      console.error('Error parsing credentials:', error)
-      return {}
-    }
-  }
-  return credentials
-}
-
 export const showAccount = async (accountId: number): Promise<AccountInterface> => {
   try {
     const message = await invoke<string>("show_account", {
@@ -65,11 +53,6 @@ export const showAccount = async (accountId: number): Promise<AccountInterface> 
       throw new Error("Account data not found in response");
     }
 
-    if (response.data.credentials) {
-      response.data.credentials = parseCredentials(response.data.credentials)
-    }
-
-    console.log(response.data)
     return response.data;
   } catch (error) {
     console.error("Error fetching account:", error);

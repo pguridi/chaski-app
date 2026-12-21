@@ -69,11 +69,6 @@ const EditAccountModal: React.FC<EditAccountModalProps> = ({
     }
   };
 
-  const existingUsername =
-    typeof account.credentials === "object"
-      ? account.credentials?.username ?? ""
-      : "";
-
   const existingServer = account.server_url ?? "";
 
   return (
@@ -105,7 +100,6 @@ const EditAccountModal: React.FC<EditAccountModalProps> = ({
                   labelPlacement="outside"
                   name="username"
                   placeholder={t("accounts:usernamePlaceholder")}
-                  defaultValue={existingUsername}
                   type="text"
                   errorMessage={t("accounts:usernameError")}
                 />

@@ -13,7 +13,9 @@ pub struct Account {
     pub id: i32,
     pub name: String,
     pub kind: String,
+    #[serde(skip_serializing)]
     pub auth_token: Option<String>,
+    #[serde(skip_serializing)]
     pub credentials: Option<String>,
     pub server_url: Option<String>,
     pub created_at: NaiveDateTime,

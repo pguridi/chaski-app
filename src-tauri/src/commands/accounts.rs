@@ -51,7 +51,7 @@ pub async fn create_account(
 
             new_account.name = format!("GReader ({})", username);
             new_account.auth_token = Some(response.auth_token);
-            new_account.credentials = Some(credentials);
+            // The login is not stored: only the token is used after this
 
             Ok(crate::entities::accounts::create(app_handle, new_account))
         }
@@ -134,11 +134,10 @@ pub async fn update_account(
 ) -> Result<String, ()> {
     log::debug!(target: "chaski:commands","Command update_account for account_id: {}", account_id);
 
-    // For greaderapi accounts, re-authenticate to get a fresh token
-    if let (Some(ref credentials_str), Some(ref server_url)) = (
-        update_data.credentials.clone(),
-        update_data.server_url.clone(),
-    ) {
+    // For greaderapi accounts, re-authenticate to get a fresh token. The login is not stored.
+    if let (Some(ref credentials_str), Some(ref server_url)) =
+        (update_data.credentials.take(), &update_data.server_url)
+    {
         let creds: serde_json::Value = serde_json::from_str(credentials_str).map_err(|_| ())?;
         let username = creds.get("username").ok_or(())?.as_str().ok_or(())?;
         let password = creds.get("password").ok_or(())?.as_str().ok_or(())?;
