@@ -20,8 +20,10 @@ import { useTranslation } from 'react-i18next';
 import { sanitizeUrl, resolveUrl, resolveSrcSet } from "../helpers/sanitizeUrl";
 import ErrorBoundary, { ErrorMessage } from "../components/ErrorBoundary";
 
-const MEDIA_TAGS = new Set(["img", "source", "video", "audio", "iframe"]);
+const MEDIA_TAGS = new Set(["img", "source", "video", "audio"]);
 const VOID_TAGS = new Set(["img", "source"]);
+// Not needed to read an article
+const BLOCKED_TAGS = new Set(["object", "embed", "base", "meta", "link"]);
 
 export const Route = createFileRoute("/entries/$entryId")({
   // Load before rendering: the router restores the scroll position on the first render
@@ -117,6 +119,23 @@ function Entry() {
     replace(node) {
       if (node instanceof Element && node.name === "h1") {
         return <></>;
+      }
+      if (node instanceof Element && BLOCKED_TAGS.has(node.name)) {
+        return <></>;
+      }
+      // Embedded web pages, such as videos
+      if (node instanceof Element && node.name === "iframe") {
+        const src = resolveUrl(node.attribs.src, baseUrl);
+        if (!src || !/^https?:\/\//i.test(src)) return <></>;
+        const { width, height, title, style, referrerpolicy } = node.attribs;
+        return (
+          <iframe
+            {...attributesToProps({ width, height, title, style, referrerpolicy })}
+            src={src}
+            allowFullScreen
+            sandbox="allow-scripts allow-same-origin allow-popups allow-presentation"
+          />
+        );
       }
       if (node instanceof Element && MEDIA_TAGS.has(node.name)) {
         const props: Record<string, unknown> = attributesToProps(node.attribs);
