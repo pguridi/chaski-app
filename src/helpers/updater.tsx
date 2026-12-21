@@ -19,7 +19,7 @@ let answeredVersion: string | null = null;
 
 /** Linux packages other than the AppImage are updated by the user, not by the app. */
 const needsManualUpdate = async () =>
-  platform() === 'linux' && (await invoke<string>("get_env", { name: "APPIMAGE" })) === '';
+  platform() === 'linux' && !(await invoke<boolean>("is_appimage"));
 
 const offerUpdate = async (update: Update) => {
   const t = i18n.getFixedT(null, 'alerts');
