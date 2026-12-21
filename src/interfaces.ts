@@ -25,6 +25,7 @@ export interface FeedInterface {
   unread_count: number;
   account_id: number;
   default_entry_type: string;
+  fetch_full_content: number;
   tags?: string[];
 }
 
@@ -45,6 +46,7 @@ export interface EntryInterface {
   external_id?: number;
   media_content_url?: string;
   media_content_type?: string;
+  full_content_at?: string;
 }
 
 
