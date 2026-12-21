@@ -76,13 +76,9 @@ impl GReaderClient {
     pub async fn login(server_url: &str, username: &str, password: &str) -> Result<Self, String> {
         let client = Client::new();
 
-        let login_url = format!(
-            "{}/accounts/ClientLogin?Email={}&Passwd={}",
-            server_url, username, password
-        );
-
         let response = client
-            .post(&login_url)
+            .post(format!("{}/accounts/ClientLogin", server_url))
+            .form(&[("Email", username), ("Passwd", password)])
             .send()
             .await
             .map_err(|e| format!("API request failed: {}", e))?;
@@ -680,5 +676,49 @@ pub fn greader_item_to_new_entry(item: &GReaderItem, feed_id: i32) -> NewEntry {
         entry_type: String::from("entry"),
         media_content_url: None,
         media_content_type: None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+
+    #[tokio::test]
+    async fn login_sends_the_credentials_in_the_body() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut request = String::new();
+            let mut buf = [0; 4096];
+            while !request.contains("Passwd=") {
+                let n = stream.read(&mut buf).unwrap();
+                assert!(n > 0, "no password in {request}");
+                request.push_str(&String::from_utf8_lossy(&buf[..n]));
+            }
+            stream
+                .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 9\r\nConnection: close\r\n\r\nAuth=abc\n")
+                .unwrap();
+            request
+        });
+
+        let client = GReaderClient::login(&url, "me", "p&ss=1").await.unwrap();
+        let request = server.join().unwrap();
+
+        assert_eq!(client.auth_token, "abc");
+        assert!(request.starts_with("POST /accounts/ClientLogin HTTP/1.1"));
+        assert!(request.ends_with("Email=me&Passwd=p%26ss%3D1"));
+    }
+
+    #[tokio::test]
+    async fn failed_login_does_not_show_the_password() {
+        let error = GReaderClient::login("http://127.0.0.1:1", "me", "hunter2")
+            .await
+            .err()
+            .unwrap();
+
+        assert!(!error.contains("hunter2"), "{error}");
     }
 }
